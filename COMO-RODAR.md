@@ -40,4 +40,4 @@ Clique no **quadrado vermelho ⏹** que aparece no topo do VS Code.
 
 ---
 
-**Deu erro?** Copie a mensagem vermelha do terminal (ou tire um print) e mande para o Claude.
+**Deu erro?** Copie a mensagem vermelha do terminal (ou tire um print) e peça ajuda a um colega do grupo.
