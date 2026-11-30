@@ -63,6 +63,7 @@ class ChamadoControllerTest {
     @Test
     @DisplayName("sem token JWT responde 401")
     void semToken() throws Exception {
+        // Act + Assert
         mvc.perform(get("/api/chamados/abc"))
                 .andExpect(status().isUnauthorized());
     }
@@ -90,6 +91,7 @@ class ChamadoControllerTest {
     @Test
     @DisplayName("corpo inválido responde 400 com os campos com erro")
     void corpoInvalido() throws Exception {
+        // Act + Assert
         mvc.perform(post("/api/chamados").with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"clienteId\": \"cliente-1\", \"titulo\": \"\"}"))
