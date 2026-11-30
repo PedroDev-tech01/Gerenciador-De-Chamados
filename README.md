@@ -237,6 +237,6 @@ Estados do chamado:
 
 ## Deploy
 
-O projeto tem `Dockerfile` e `docker-compose.yml`. Para publicar, dá para usar o Render com um banco gratuito no MongoDB Atlas, configurando as variáveis `MONGODB_URI`, `JWT_SEGREDO`, `ADMIN_SENHA` e `ATENDENTE_SENHA`.
+O projeto tem `Dockerfile` e `docker-compose.yml`. Para publicar, dá para usar o Render com um banco gratuito no MongoDB Atlas, configurando as variáveis `SPRING_DATA_MONGODB_URI`, `JWT_SEGREDO`, `ADMIN_SENHA` e `ATENDENTE_SENHA`.
 
 A proposta de funcionalidades está em [docs/PROPOSTA.md](docs/PROPOSTA.md).
