@@ -21,12 +21,12 @@ import static umc.devapp.gerenciadorChamados.exception.RegraNegocioException.exi
 /**
  * Entidade principal: um chamado de manutenção ou de vendas (17 atributos).
  *
- * <p>Relacionamentos (Aula09):
+ * <p>Relacionamentos:
  * <ul>
- *   <li><b>Cliente 1 : N Chamado</b> — atributo {@code cliente} (referência ao documento do cliente)</li>
- *   <li><b>Atendente 1 : N Chamado</b> — atributo {@code atendente}</li>
- *   <li><b>Chamado 1 : N Interacao</b> — histórico embutido ({@link Interacoes}), composição</li>
- *   <li><b>Chamado 1 : 1 Avaliacao</b> — atributo {@code avaliacao}, composição</li>
+ *   <li>Cliente 1 : N Chamado, atributo {@code cliente} (referência ao documento do cliente)</li>
+ *   <li>Atendente 1 : N Chamado, atributo {@code atendente}</li>
+ *   <li>Chamado 1 : N Interacao, histórico embutido ({@link Interacoes}), composição</li>
+ *   <li>Chamado 1 : 1 Avaliacao, atributo {@code avaliacao}, composição</li>
  * </ul>
  *
  * <p>Criação somente pelo {@link ChamadoBuilder}. Não há setters: o estado muda por métodos de negócio.
@@ -119,7 +119,7 @@ public class Chamado {
     }
 
     /**
-     * Relacionamento 1:1 — só chamados RESOLVIDOS e ainda não avaliados recebem avaliação; avaliar fecha o chamado.
+     * Relacionamento 1:1, só chamados RESOLVIDOS e ainda não avaliados recebem avaliação; avaliar fecha o chamado.
      */
     public void avaliar(Avaliacao novaAvaliacao) {
         exigir(avaliacao == null, "Este chamado já foi avaliado.");

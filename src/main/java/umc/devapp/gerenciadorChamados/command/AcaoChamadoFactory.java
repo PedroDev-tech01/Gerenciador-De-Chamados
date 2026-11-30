@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * Padrão <b>Factory Method</b> usado junto com o Command (Aula07): o controller só conhece a interface
+ * Padrão Factory Method usado junto com o Command: o controller só conhece a interface
  * {@link ICommand}; quem decide qual classe instanciar a partir do nome da ação é esta fábrica.
  *
  * <p>Na aula o vínculo foi feito por Reflection ({@code Class.forName(...)}); aqui usamos um registro

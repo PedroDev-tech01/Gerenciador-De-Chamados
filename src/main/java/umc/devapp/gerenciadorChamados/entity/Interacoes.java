@@ -6,7 +6,7 @@ import java.util.Optional;
 
 /**
  * Coleção de primeira classe (Calistenia de Objetos): encapsula a lista de interações
- * e é imutável — cada registro devolve uma nova instância.
+ * e é imutável, cada registro devolve uma nova instância.
  */
 public final class Interacoes {
 

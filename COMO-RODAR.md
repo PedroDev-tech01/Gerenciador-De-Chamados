@@ -16,7 +16,7 @@ Espere 1 a 2 minutos enquanto ele carrega o projeto. Aparece "Java: Ready" na ba
 
 ## 3. Rodar
 1. Clique no ícone de **▶ com o inseto** na barra da esquerda (*Run and Debug*).
-2. No topo, escolha **"▶ Rodar o sistema"** e clique no **▶ verde**.
+2. No topo, escolha **"Rodar o sistema"** e clique no **▶ verde**.
 3. Espere aparecer `Started GerenciadorChamadosApplication` no terminal.
    Na primeira vez demora mais, porque ele baixa as bibliotecas e o MongoDB.
 
@@ -33,7 +33,7 @@ O sistema já vem com **clientes, atendentes e chamados de exemplo**.
 A documentação técnica da API (Swagger) fica em **http://localhost:8080/swagger-ui.html**.
 
 ## 5. Rodar os testes
-Clique no ícone do **frasco 🧪** (*Testing*) na barra da esquerda e depois em **▶ Run Tests**.
+Clique no ícone do **frasco** (*Testing*) na barra da esquerda e depois em **▶ Run Tests**.
 
 ## Para parar
 Clique no **quadrado vermelho ⏹** que aparece no topo do VS Code.

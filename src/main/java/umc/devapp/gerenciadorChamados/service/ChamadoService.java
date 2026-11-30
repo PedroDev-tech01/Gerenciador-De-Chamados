@@ -36,10 +36,10 @@ import java.util.Map;
 /**
  * Regras de negócio do chamado. Usa os padrões:
  * <ul>
- *   <li><b>Decorator</b> ({@link PrazoSla}) para calcular o prazo;</li>
- *   <li><b>Builder</b> ({@link ChamadoBuilder}) para montar o chamado;</li>
- *   <li><b>Command + Factory Method</b> ({@link AcaoChamadoFactory}) para as ações de status;</li>
- *   <li><b>DIP</b> ({@link NotificadorDeChamado}) para avisar o cliente.</li>
+ *   <li>Decorator ({@link PrazoSla}) para calcular o prazo;</li>
+ *   <li>Builder ({@link ChamadoBuilder}) para montar o chamado;</li>
+ *   <li>Command + Factory Method ({@link AcaoChamadoFactory}) para as ações de status;</li>
+ *   <li>DIP ({@link NotificadorDeChamado}) para avisar o cliente.</li>
  * </ul>
  * Todas as dependências chegam pelo construtor (injeção de dependência).
  */
@@ -124,7 +124,7 @@ public class ChamadoService {
     }
 
     /**
-     * Relacionamento 1:1 — registra a avaliação do chamado e o fecha.
+     * Relacionamento 1:1, registra a avaliação do chamado e o fecha.
      */
     public Avaliacao avaliar(String id, AvaliacaoRequest requisicao) {
         Chamado chamado = buscar(id);

@@ -1,8 +1,8 @@
-# Proposta de projeto — Gerenciador de Chamados
+# Proposta de projeto: Gerenciador de Chamados
 
 > Funcionalidades propostas pelo grupo para aprovação do professor.
 
-**Disciplina:** M2 — 5B ES — Padrões de Projeto
+**Disciplina:** M2, 5B ES, Padrões de Projeto
 **Grupo:** _(até 3 integrantes)_
 
 | Nome | RA |
@@ -69,7 +69,7 @@ Cada chamado recebe um **protocolo**, um **prazo de atendimento (SLA)** calculad
 | Repository | Repositórios Spring Data MongoDB |
 | SOLID e Calistenia de Objetos | Detalhado no README |
 | Testes unitários | JUnit 5 + Mockito + MockMvc, padrão AAA, positivo e negativo por método de Service, testes de repository |
-| REST | Verbos e códigos HTTP corretos, `Location`, paginação, erros RFC 7807 — especificação em [`ENDPOINTS.md`](ENDPOINTS.md) |
+| REST | Verbos e códigos HTTP corretos, `Location`, paginação, erros RFC 7807, especificação em [`ENDPOINTS.md`](ENDPOINTS.md) |
 
 ## 6. Tecnologias
 

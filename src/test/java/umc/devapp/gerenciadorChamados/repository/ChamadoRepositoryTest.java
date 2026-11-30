@@ -21,7 +21,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Testes do repository com MongoDB embutido (equivalente ao H2 da Aula13 para bancos NoSQL).
+ * Testes do repository com MongoDB embutido (faz o papel do H2, que não funciona com MongoDB).
  * Confirmam também que os relacionamentos por referência são gravados e lidos corretamente.
  */
 @DataMongoTest

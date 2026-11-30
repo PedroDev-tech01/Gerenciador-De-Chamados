@@ -7,8 +7,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * Avaliação do atendimento. Relacionamento <b>Chamado 1 : 1 Avaliacao</b>
- * (como Funcionario 1 : 1 Endereco, Aula09): o chamado guarda no máximo uma avaliação.
+ * Avaliação do atendimento. Relacionamento Chamado 1 : 1 Avaliacao
+ * (como Funcionario 1 : 1 Endereco): o chamado guarda no máximo uma avaliação.
  */
 public record Avaliacao(Nota nota, String comentario, boolean problemaResolvido, LocalDateTime dataAvaliacao) {
 

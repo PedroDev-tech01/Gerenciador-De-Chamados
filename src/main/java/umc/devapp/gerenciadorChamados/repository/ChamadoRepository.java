@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 
 /**
- * Acesso aos dados dos chamados (papel do DAO, Aula04 — aqui implementado pelo Spring Data).
+ * Acesso aos dados dos chamados (papel do DAO, aqui implementado pelo Spring Data).
  */
 public interface ChamadoRepository extends MongoRepository<Chamado, String>, ChamadoConsultaRepository {
 

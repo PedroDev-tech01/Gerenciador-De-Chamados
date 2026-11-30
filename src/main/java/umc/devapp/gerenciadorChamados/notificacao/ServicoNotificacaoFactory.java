@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Padrão <b>Factory</b> (Aula06): concentra a decisão de qual implementação de {@link ServicoNotificacao}
+ * Padrão Factory: concentra a decisão de qual implementação de {@link ServicoNotificacao}
  * usar para o canal preferido do cliente. Quem pede a notificação conhece só a interface.
  */
 public class ServicoNotificacaoFactory {

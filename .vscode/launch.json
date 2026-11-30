@@ -3,7 +3,7 @@
   "configurations": [
     {
       "type": "java",
-      "name": "▶ Rodar o sistema",
+      "name": "Rodar o sistema",
       "request": "launch",
       "mainClass": "umc.devapp.gerenciadorChamados.GerenciadorChamadosApplication",
       "projectName": "gerenciador-chamados",

@@ -1,5 +1,5 @@
 /*
- * Central de Chamados — tela web do sistema.
+ * Central de Chamados: tela web do sistema.
  * JavaScript puro (sem framework): conversa com a API REST em /api usando o token JWT.
  */
 'use strict';
@@ -21,8 +21,8 @@ const ROTULOS = {
     canal: { EMAIL: 'E-mail', WHATSAPP: 'WhatsApp', SMS: 'SMS' },
     // Ações (padrão Command no back-end: ICommand + AcaoChamadoFactory)
     acao: {
-        'iniciar-atendimento': '▶ Iniciar atendimento', 'aguardar-cliente': '⏸ Aguardar cliente',
-        'resolver': '✔ Resolver', 'reabrir': '↺ Reabrir', 'fechar': '■ Fechar', 'cancelar': '✕ Cancelar'
+        'iniciar-atendimento': 'Iniciar atendimento', 'aguardar-cliente': 'Aguardar cliente',
+        'resolver': 'Resolver', 'reabrir': 'Reabrir', 'fechar': 'Fechar', 'cancelar': 'Cancelar'
     }
 };
 
@@ -61,12 +61,12 @@ function esc(valor) {
 }
 
 function dataHora(iso) {
-    if (!iso) return '—';
+    if (!iso) return '-';
     return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
 function dinheiro(valor) {
-    if (valor === null || valor === undefined) return '—';
+    if (valor === null || valor === undefined) return '-';
     return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
@@ -101,12 +101,12 @@ function dadosDoFormulario(formulario) {
 }
 
 function nomeCliente(id) {
-    return estado.clientes.find(c => c.id === id)?.nome ?? '—';
+    return estado.clientes.find(c => c.id === id)?.nome ?? '-';
 }
 
 function nomeAtendente(id) {
     if (!id) return 'Sem atendente';
-    return estado.atendentes.find(a => a.id === id)?.nome ?? '—';
+    return estado.atendentes.find(a => a.id === id)?.nome ?? '-';
 }
 
 const atendenteDoChamado = c => c.atendenteNome ?? 'Sem atendente';
@@ -266,7 +266,7 @@ async function carregarPainel() {
     }));
 
     const ativos = pagina.conteudo.filter(c => STATUS_ATIVOS.includes(c.status));
-    $('#painel-lista').innerHTML = tabelaChamados(ativos, 'Nenhum chamado em andamento. 🎉');
+    $('#painel-lista').innerHTML = tabelaChamados(ativos, 'Nenhum chamado em andamento.');
     ligarLinhasDeChamado('#painel-lista');
 }
 
@@ -320,7 +320,7 @@ function abrirFormularioChamado() {
         <form id="form-chamado" class="formulario">
             <label class="inteiro">Cliente
                 <select name="clienteId" required>${clientesAtivos.map(c =>
-                    `<option value="${esc(c.id)}">${esc(c.nome)}${c.vip ? ' ⭐ VIP' : ''}</option>`).join('')}</select>
+                    `<option value="${esc(c.id)}">${esc(c.nome)}${c.vip ? ' (VIP)' : ''}</option>`).join('')}</select>
             </label>
             <label class="inteiro">Título<input name="titulo" maxlength="120" required placeholder="Ex.: Impressora não liga"></label>
             <label class="inteiro">Descrição<textarea name="descricao" maxlength="4000" required placeholder="Explique o problema ou o pedido"></textarea></label>
@@ -385,7 +385,7 @@ function htmlDetalhe(c, interacoes, avaliacao) {
             <h3>Atendente responsável</h3>
             <div class="linha">
                 <select id="campo-atendente">
-                    <option value="">🤖 Automático (quem tem menos chamados)</option>
+                    <option value="">Automático (quem tem menos chamados)</option>
                     ${estado.atendentes.filter(a => a.ativo && a.especialidade === c.tipo)
                         .map(a => `<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join('')}
                 </select>
@@ -396,7 +396,7 @@ function htmlDetalhe(c, interacoes, avaliacao) {
     const blocoStatus = c.acoesPermitidas.length === 0 ? '' : `
         <div class="bloco">
             <h3>Ações</h3>
-            <textarea id="campo-observacao" placeholder="Observação (opcional) — vai para o histórico"></textarea>
+            <textarea id="campo-observacao" placeholder="Observação (opcional), vai para o histórico"></textarea>
             <div class="linha" style="margin-top:10px">
                 ${c.acoesPermitidas.map(acao => `
                     <button class="botao ${acao === 'cancelar' ? 'botao--perigo' : ''}" data-acao-chamado="${esc(acao)}">
@@ -423,7 +423,7 @@ function htmlDetalhe(c, interacoes, avaliacao) {
             <h3>Avaliação do cliente</h3>
             <div class="estrelas">${'★'.repeat(avaliacao.nota)}${'☆'.repeat(5 - avaliacao.nota)}</div>
             <p>${esc(avaliacao.comentario || 'Sem comentário.')}</p>
-            <small class="sutil">${avaliacao.problemaResolvido ? '✅ Problema resolvido' : '❌ Problema não resolvido'} · ${dataHora(avaliacao.dataAvaliacao)}</small>
+            <small class="sutil">${avaliacao.problemaResolvido ? 'Problema resolvido' : 'Problema não resolvido'} · ${dataHora(avaliacao.dataAvaliacao)}</small>
         </div>` : '';
 
     const blocoMensagem = finalizado ? '' : `
@@ -528,7 +528,7 @@ async function carregarClientes() {
                 <td>${esc(c.email)}</td>
                 <td>${esc(c.telefone)}</td>
                 <td>${esc(c.documento)}</td>
-                <td>${esc(ROTULOS.canal[c.canalPreferido] ?? '—')}</td>
+                <td>${esc(ROTULOS.canal[c.canalPreferido] ?? '-')}</td>
                 <td>${c.ativo ? etiqueta('Ativo', 'status-RESOLVIDO') : etiqueta('Inativo', 'status-CANCELADO')}</td>
                 <td class="linha">
                     <button class="botao botao--pequeno" data-ver-chamados="${esc(c.id)}">Chamados</button>

@@ -20,7 +20,7 @@ import java.util.UUID;
 /**
  * Cliente que solicita chamados.
  *
- * <p>Relacionamento <b>Cliente 1 : N Chamado</b> (como Departamento 1 : N Funcionario, Aula09):
+ * <p>Relacionamento Cliente 1 : N Chamado (como Departamento 1 : N Funcionario):
  * a lista {@code chamados} é carregada sob demanda a partir dos chamados que apontam para este cliente.
  */
 @Document("clientes")

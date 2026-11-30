@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Padrão <b>Builder</b> com interface fluente (Aula06, alternativa #1):
+ * Padrão Builder com interface fluente:
  * o Chamado tem 17 atributos, então em vez de um construtor gigante usamos
  *
  * <pre>

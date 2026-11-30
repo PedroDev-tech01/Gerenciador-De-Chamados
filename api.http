@@ -118,7 +118,7 @@ Content-Type: application/json
 
 { "observacao": "Fonte substituída, impressora funcionando." }
 
-### 12) Avaliar (1:1) — fecha o chamado
+### 12) Avaliar (1:1), fecha o chamado
 POST {{base}}/chamados/{{chamadoId}}/avaliacao
 Authorization: Bearer {{token}}
 Content-Type: application/json

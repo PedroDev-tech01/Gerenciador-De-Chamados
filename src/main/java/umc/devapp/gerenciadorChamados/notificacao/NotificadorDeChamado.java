@@ -8,8 +8,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * Módulo de alto nível do DIP (equivalente ao ProcessadorDePedido da Aula14):
- * recebe a fábrica de serviços pelo <b>construtor</b> (injeção de dependência) e nunca cria
+ * Módulo de alto nível do DIP (mesma ideia do ProcessadorDePedido do exercício de DIP):
+ * recebe a fábrica de serviços pelo construtor (injeção de dependência) e nunca cria
  * {@code new WhatsAppService()} ou similares.
  */
 public class NotificadorDeChamado {

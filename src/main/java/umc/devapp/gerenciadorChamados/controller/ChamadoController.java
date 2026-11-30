@@ -93,7 +93,7 @@ public class ChamadoController {
     }
 
     @PostMapping("/{id}/atribuicao")
-    @Operation(summary = "Atribui um atendente (sem atendenteId, escolhe o de menor carga — Strategy)")
+    @Operation(summary = "Atribui um atendente (sem atendenteId, escolhe o de menor carga)")
     public ChamadoResponse atribuir(@PathVariable String id,
                                     @RequestBody(required = false) AtribuirRequest requisicao) {
         return resposta(atribuicao.atribuir(id, AtribuirRequest.atendenteDe(requisicao)));
