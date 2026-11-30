@@ -364,7 +364,7 @@ sequenceDiagram
     AM->>AM: confere a senha com BCrypt
     AM-->>AC: Authentication (perfis)
     AC->>T: emitir(authentication)
-    T-->>AC: JWT assinado (HS256, expira em 2h)
+    T-->>AC: JWT assinado (HS256, expira em 8h)
     AC-->>U: 200 {token, tipo: Bearer}
     U->>F: GET /api/chamados (Authorization: Bearer ...)
     F->>F: valida assinatura, validade e perfis

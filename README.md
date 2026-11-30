@@ -294,7 +294,7 @@ Base: `/api` · Documentação interativa: `/swagger-ui.html` · Todas as rotas,
 
 ## 🔒 Segurança
 
-- **Spring Security** stateless com **JWT** (HMAC-SHA256), com validade configurável (padrão: 2h).
+- **Spring Security** stateless com **JWT** (HMAC-SHA256), com validade configurável (padrão: 8h).
 - Senhas guardadas com **BCrypt**. Nenhuma senha fica em texto puro no banco.
 - **Autorização por perfil**: só ADMIN cadastra atendentes e faz exclusões.
 - O **autor das interações vem do token**, não do corpo da requisição, o que impede alguém de se passar por outra pessoa.
