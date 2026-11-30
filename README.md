@@ -47,7 +47,7 @@ O projeto foi desenvolvido para a disciplina de **Padrões de Projeto (M2 — 5B
 | GitHub + README | Este arquivo, além da CI em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | Padrões REST API | [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) (url, verbo HTTP e retorno, como na aula): recursos no plural, códigos HTTP corretos, `Location`, paginação, sub-recursos, **404 para id inexistente** e erros RFC 7807 |
 | Relacionamentos 1:1 e 1:n | [Seção Entidades](#-entidades-e-relacionamentos) |
-| Diagramas de Classes e de Sequência | [`docs/diagramas.md`](docs/diagramas.md): **3 de classes** (entidades, camadas/DTOs, padrões) e **5 de sequência** no formato da Aula10 (Ator → Boundary → Control → Entity → Boundary, mensagens numeradas) |
+| Diagramas de Classes e de Sequência | [`docs/diagramas.drawio`](docs/diagramas.drawio) (draw.io, uma aba por diagrama): **3 de classes** (entidades, camadas/DTOs, padrões) e **5 de sequência** no formato da Aula10 (Ator → Boundary → Control → Entity → Boundary, mensagens numeradas) |
 | Entidade com 10+ atributos | `Chamado` tem **18 atributos** |
 | ⭐ Bônus NoSQL | MongoDB com Spring Data, incluindo índices únicos e consultas com filtros |
 | ⭐ Bônus Segurança | Spring Security, JWT, BCrypt, perfis, CORS e erros sem stack trace |
@@ -148,13 +148,7 @@ As entidades não têm setters: o estado só muda por métodos de negócio, por 
 
 ## 🗂️ Entidades e relacionamentos
 
-```mermaid
-erDiagram
-    CLIENTE ||--o{ CHAMADO : "solicita (1:n)"
-    ATENDENTE ||--o{ CHAMADO : "atende (1:n)"
-    CHAMADO ||--|{ INTERACAO : "histórico (1:n)"
-    CHAMADO ||--o| AVALIACAO : "avaliado por (1:1)"
-```
+![Classes: entidades e relacionamentos](docs/imagens/1-classes-entidades.png)
 
 | Relacionamento | Tipo | No código (referência entre objetos, como na Aula09) | Endpoint |
 |---|---|---|---|
@@ -383,7 +377,7 @@ A cada `push` na `main`, o GitHub Actions **compila, roda todos os testes, publi
 
 ## 📐 Diagramas
 
-Versão editável (Mermaid) em [`docs/diagramas.md`](docs/diagramas.md). Imagens PNG em [`docs/imagens`](docs/imagens).
+Arquivo editável do **draw.io** em [`docs/diagramas.drawio`](docs/diagramas.drawio) (uma aba por diagrama; abra em [app.diagrams.net](https://app.diagrams.net)). Explicação em [`docs/diagramas.md`](docs/diagramas.md) e imagens PNG em [`docs/imagens`](docs/imagens).
 
 ### Classes — entidades e relacionamentos
 ![Classes: entidades](docs/imagens/1-classes-entidades.png)
