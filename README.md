@@ -19,39 +19,18 @@ O projeto foi desenvolvido para a disciplina de **Padrões de Projeto (M2 — 5B
 
 ## Sumário
 
-1. [Critérios de avaliação → onde estão no projeto](#-critérios-de-avaliação--onde-estão-no-projeto)
-2. [Funcionalidades](#-funcionalidades)
-3. [Como executar](#-como-executar)
-4. [Arquitetura](#-arquitetura)
-5. [Entidades e relacionamentos](#-entidades-e-relacionamentos)
-6. [Padrões de projeto](#-padrões-de-projeto)
-7. [SOLID](#-solid)
-8. [Calistenia de Objetos](#-calistenia-de-objetos)
-9. [API REST](#-api-rest)
-10. [Segurança](#-segurança)
-11. [Testes](#-testes)
-12. [Deploy](#-deploy)
-13. [Diagramas](#-diagramas)
-
----
-
-## ✅ Critérios de avaliação → onde estão no projeto
-
-| Critério | Onde ver |
-|---|---|
-| **Decorator (sem framework)** | [`decorator/`](src/main/java/umc/devapp/gerenciadorChamados/decorator): `PrazoSla`, `PrazoSlaDecorator` e 4 decorators concretos, empilhados com `new` em `PrazoSlaFactory` |
-| Demais Designs (do material da disciplina) | **Builder** (`ChamadoBuilder`), **Command + Factory** (`command/`), **DIP** nas notificações (`notificacao/`), **Strategy**, **State**, Template Method, Repository (DAO) e DTO |
-| SOLID | [Seção SOLID](#-solid) |
-| Calistenia de Objetos | [Seção Calistenia](#-calistenia-de-objetos) |
-| Testes unitários automatizados | [`src/test`](src/test/java/umc/devapp/gerenciadorChamados): **110+ testes** no padrão **AAA**, com cenário **positivo e negativo para cada método dos Services**, testes de **repository** com banco embutido (perfil `test`) e JaCoCo |
-| GitHub + README | Este arquivo, além da CI em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
-| Padrões REST API | [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) (url, verbo HTTP e retorno, como na aula): recursos no plural, códigos HTTP corretos, `Location`, paginação, sub-recursos, **404 para id inexistente** e erros RFC 7807 |
-| Relacionamentos 1:1 e 1:n | [Seção Entidades](#-entidades-e-relacionamentos) |
-| Diagramas de Classes e de Sequência | [`docs/diagramas.drawio`](docs/diagramas.drawio) (draw.io, uma aba por diagrama): **3 de classes** (entidades, camadas/DTOs, padrões) e **5 de sequência** no formato da Aula10 (Ator → Boundary → Control → Entity → Boundary, mensagens numeradas) |
-| Entidade com 10+ atributos | `Chamado` tem **18 atributos** |
-| ⭐ Bônus NoSQL | MongoDB com Spring Data, incluindo índices únicos e consultas com filtros |
-| ⭐ Bônus Segurança | Spring Security, JWT, BCrypt, perfis, CORS e erros sem stack trace |
-| ⭐ Bônus Deploy | Dockerfile multi-stage, Docker Compose, health check, CI e [guia de deploy](#-deploy) |
+1. [Funcionalidades](#-funcionalidades)
+2. [Como executar](#-como-executar)
+3. [Arquitetura](#-arquitetura)
+4. [Entidades e relacionamentos](#-entidades-e-relacionamentos)
+5. [Padrões de projeto](#-padrões-de-projeto)
+6. [SOLID](#-solid)
+7. [Calistenia de Objetos](#-calistenia-de-objetos)
+8. [API REST](#-api-rest)
+9. [Segurança](#-segurança)
+10. [Testes](#-testes)
+11. [Deploy](#-deploy)
+12. [Diagramas](#-diagramas)
 
 ---
 
@@ -163,7 +142,7 @@ As entidades não têm setters: o estado só muda por métodos de negócio, por 
 
 ## 🧩 Padrões de projeto
 
-### Decorator — cálculo do SLA (obrigatório, sem framework)
+### Decorator — cálculo do SLA (sem framework)
 
 O prazo de atendimento depende de várias regras que se combinam. Em vez de um método cheio de `if`, cada regra é um **decorator** que envolve a anterior:
 

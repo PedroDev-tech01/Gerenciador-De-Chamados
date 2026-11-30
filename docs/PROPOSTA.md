@@ -1,7 +1,6 @@
 # Proposta de projeto — Gerenciador de Chamados
 
-> Documento para apresentar ao professor (item 6 das especificações: as funcionalidades
-> são propostas pelo grupo e aprovadas pelo professor).
+> Funcionalidades propostas pelo grupo para aprovação do professor.
 
 **Disciplina:** M2 — 5B ES — Padrões de Projeto
 **Grupo:** _(até 3 integrantes)_
@@ -74,4 +73,4 @@ Cada chamado recebe um **protocolo**, um **prazo de atendimento (SLA)** calculad
 
 ## 6. Tecnologias
 
-Java 21 · Spring Boot 3.5 · **MongoDB** (bônus NoSQL) · **Spring Security + JWT** (bônus segurança) · **Docker / Docker Compose + CI no GitHub Actions** (bônus deploy) · Swagger/OpenAPI · JUnit 5 / Mockito / JaCoCo.
+Java 21 · Spring Boot 3.5 · **MongoDB** · **Spring Security + JWT** · **Docker / Docker Compose + CI no GitHub Actions** · Swagger/OpenAPI · JUnit 5 / Mockito / JaCoCo.

@@ -53,7 +53,7 @@ com a moldura `sd`, as mensagens numeradas (1, 1.1, 1.1.1 …), a assinatura com
 
 | Padrão | Onde | Para quê |
 |---|---|---|
-| **Decorator** (obrigatório) | `decorator/` | Cada regra soma ou ajusta o prazo de SLA: VIP, vendas, fim de semana, prazo mínimo |
+| **Decorator** | `decorator/` | Cada regra soma ou ajusta o prazo de SLA: VIP, vendas, fim de semana, prazo mínimo |
 | **Builder** | `ChamadoBuilder` | Monta o chamado com interface fluente (`comTitulo(...).constroi()`) |
 | **Command + Factory** | `command/` | Cada ação do chamado é uma classe; a fábrica escolhe pelo nome da URL |
 | **Strategy** | `strategy/` | Regra de escolha do atendente pode ser trocada sem mexer no serviço |
