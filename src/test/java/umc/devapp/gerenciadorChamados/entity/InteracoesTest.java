@@ -14,10 +14,13 @@ class InteracoesTest {
     @Test
     @DisplayName("é imutável: registrar devolve uma nova coleção")
     void imutavel() {
+        // Arrange
         Interacoes vazia = Interacoes.vazia();
 
+        // Act
         Interacoes comUma = vazia.com(Interacao.doSistema("Aberto", Fixtures.QUARTA));
 
+        // Assert
         assertEquals(0, vazia.quantidade());
         assertEquals(1, comUma.quantidade());
         assertThrows(UnsupportedOperationException.class,
@@ -27,6 +30,7 @@ class InteracoesTest {
     @Test
     @DisplayName("última interação de coleção vazia é vazia")
     void ultimaVazia() {
+        // Act + Assert
         assertTrue(Interacoes.vazia().ultima().isEmpty());
     }
 }

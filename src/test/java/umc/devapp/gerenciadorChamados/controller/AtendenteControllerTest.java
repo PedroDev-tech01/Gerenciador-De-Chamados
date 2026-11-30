@@ -48,21 +48,25 @@ class AtendenteControllerTest {
     @Test
     @DisplayName("perfil ATENDENTE não pode cadastrar atendentes (403)")
     void atendenteNaoCadastra() throws Exception {
+        // Act + Assert
         mvc.perform(post("/api/atendentes")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ATENDENTE")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(NOVO_ATENDENTE))
                 .andExpect(status().isForbidden());
 
+        // Assert
         verifyNoInteractions(atendentes);
     }
 
     @Test
     @DisplayName("perfil ADMIN cadastra atendentes (201)")
     void adminCadastra() throws Exception {
+        // Arrange
         when(atendentes.cadastrar(eq("João Técnico"), any(Email.class), eq("T001"), eq(TipoChamado.MANUTENCAO)))
                 .thenReturn(Fixtures.tecnico());
 
+        // Act + Assert
         mvc.perform(post("/api/atendentes")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
