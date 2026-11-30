@@ -1,0 +1,9 @@
+target/
+.git/
+.github/
+.idea/
+.vscode/
+COMO-RODAR.md
+*.iml
+docs/
+.env

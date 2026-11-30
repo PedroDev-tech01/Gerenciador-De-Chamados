@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: gerenciador-chamados
+  data:
+    mongodb:
+      # Rodando pelo VS Code: o MongoDB embutido sobe sozinho (perfil Maven "local").
+      # Docker / produção: defina SPRING_DATA_MONGODB_URI (ex.: mongodb://mongo:27017/chamados).
+      database: chamados
+      auto-index-creation: true
+    web:
+      pageable:
+        max-page-size: 100
+
+# Versão do MongoDB embutido (baixada automaticamente na primeira execução).
+de:
+  flapdoodle:
+    mongodb:
+      embedded:
+        version: 7.0.12
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+app:
+  fuso-horario: America/Sao_Paulo
+  # Cria clientes, atendentes e chamados de exemplo quando o banco está vazio.
+  dados-demonstracao: ${DADOS_DEMO:true}
+  seguranca:
+    jwt:
+      # Em produção, defina JWT_SEGREDO com pelo menos 32 caracteres aleatórios.
+      segredo: ${JWT_SEGREDO:segredo-de-desenvolvimento-troque-em-producao-0123456789}
+      validade: ${JWT_VALIDADE:8h}
+    admin:
+      login: ${ADMIN_LOGIN:admin}
+      senha: ${ADMIN_SENHA:admin123}
+    atendente-demo:
+      login: ${ATENDENTE_LOGIN:atendente}
+      senha: ${ATENDENTE_SENHA:atendente123}
+    origens-permitidas: ${CORS_ORIGENS:http://localhost:3000,http://localhost:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    de.flapdoodle: WARN

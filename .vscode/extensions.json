@@ -1,0 +1,9 @@
+{
+  // O VS Code mostra um aviso para instalar estas extensões ao abrir o projeto.
+  "recommendations": [
+    "vscjava.vscode-java-pack",
+    "vmware.vscode-boot-dev-pack",
+    "humao.rest-client",
+    "bierner.markdown-mermaid"
+  ]
+}

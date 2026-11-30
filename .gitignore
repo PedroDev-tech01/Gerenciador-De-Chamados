@@ -1,0 +1,22 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+### IDEs ###
+.idea/
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/extensions.json
+*.iml
+.settings/
+.project
+.classpath
+bin/
+out/
+
+### Sistema ###
+.DS_Store
+Thumbs.db
+
+### Segredos ###
+.env

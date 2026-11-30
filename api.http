@@ -1,0 +1,150 @@
+### Roteiro de demonstração da API
+### Funciona com a extensão "REST Client" do VS Code ou direto no IntelliJ.
+### Execute na ordem; os ids são capturados das respostas anteriores.
+
+@base = http://localhost:8080/api
+
+### 1) Login como ADMIN
+# @name loginAdmin
+POST {{base}}/auth/token
+Content-Type: application/json
+
+{ "login": "admin", "senha": "admin123" }
+
+###
+@token = {{loginAdmin.response.body.token}}
+
+### 2) Cadastrar um técnico de manutenção (somente ADMIN)
+# @name tecnico
+POST {{base}}/atendentes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "João Técnico", "email": "joao@suporte.com", "matricula": "T001", "especialidade": "MANUTENCAO" }
+
+### 3) Cadastrar um vendedor
+POST {{base}}/atendentes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Ana Vendas", "email": "ana@vendas.com", "matricula": "V001", "especialidade": "VENDAS" }
+
+### 4) Cadastrar um cliente VIP
+# @name cliente
+POST {{base}}/clientes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Maria Souza",
+  "email": "maria@empresa.com",
+  "telefone": "(11) 98765-4321",
+  "documento": "529.982.247-25",
+  "empresa": "Empresa X",
+  "vip": true
+}
+
+###
+@clienteId = {{cliente.response.body.id}}
+
+### 5) Abrir chamado de MANUTENÇÃO (SLA calculado pelos decorators)
+# @name chamado
+POST {{base}}/chamados
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "clienteId": "{{clienteId}}",
+  "titulo": "Impressora não liga",
+  "descricao": "A impressora do financeiro não liga desde ontem.",
+  "tipo": "MANUTENCAO",
+  "categoria": "HARDWARE",
+  "prioridade": "ALTA",
+  "localAtendimento": "Financeiro - 2º andar"
+}
+
+###
+@chamadoId = {{chamado.response.body.id}}
+
+### 6) Abrir chamado de VENDAS
+POST {{base}}/chamados
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "clienteId": "{{clienteId}}",
+  "titulo": "Orçamento de 20 notebooks",
+  "descricao": "Cliente quer renovar o parque de máquinas.",
+  "tipo": "VENDAS",
+  "categoria": "ORCAMENTO",
+  "prioridade": "MEDIA",
+  "valorEstimado": 85000.00
+}
+
+### 7) Erro esperado (422): categoria de vendas em chamado de manutenção
+POST {{base}}/chamados
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "clienteId": "{{clienteId}}",
+  "titulo": "Teste",
+  "descricao": "Categoria incompatível",
+  "tipo": "MANUTENCAO",
+  "categoria": "ORCAMENTO",
+  "prioridade": "BAIXA"
+}
+
+### 8) Atribuição automática (Strategy: menor carga)
+POST {{base}}/chamados/{{chamadoId}}/atribuicao
+Authorization: Bearer {{token}}
+
+### 9) Registrar interação (histórico 1:n)
+POST {{base}}/chamados/{{chamadoId}}/interacoes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "tipoAutor": "ATENDENTE", "mensagem": "Troquei o cabo de força, testando." }
+
+### 10) Erro esperado (422): pular de EM_ATENDIMENTO para FECHADO
+PATCH {{base}}/chamados/{{chamadoId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "FECHADO" }
+
+### 11) Resolver o chamado
+PATCH {{base}}/chamados/{{chamadoId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "RESOLVIDO", "observacao": "Fonte substituída, impressora funcionando." }
+
+### 12) Avaliar (1:1) — fecha o chamado
+POST {{base}}/chamados/{{chamadoId}}/avaliacao
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nota": 5, "comentario": "Atendimento rápido!", "problemaResolvido": true }
+
+### 13) Erro esperado (409): avaliar de novo
+POST {{base}}/chamados/{{chamadoId}}/avaliacao
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nota": 4, "problemaResolvido": true }
+
+### 14) Consultas
+GET {{base}}/chamados/{{chamadoId}}/interacoes
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/clientes/{{clienteId}}/chamados
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/chamados?tipo=VENDAS&status=ABERTO&page=0&size=10
+Authorization: Bearer {{token}}
+
+### 15) Erro esperado (401): sem token
+GET {{base}}/chamados

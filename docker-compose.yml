@@ -1,0 +1,34 @@
+# Sobe o MongoDB e a API com um único comando:
+#   docker compose up --build
+# API: http://localhost:8080/swagger-ui.html
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - dados-mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/chamados
+      JWT_SEGREDO: ${JWT_SEGREDO:-troque-este-segredo-por-um-valor-aleatorio-de-32+}
+      ADMIN_SENHA: ${ADMIN_SENHA:-admin123}
+      ATENDENTE_SENHA: ${ATENDENTE_SENHA:-atendente123}
+
+volumes:
+  dados-mongo:

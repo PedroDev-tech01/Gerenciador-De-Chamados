@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Central de Chamados</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+
+<!-- ============ TELA DE LOGIN ============ -->
+<section id="tela-login" class="login">
+    <form id="form-login" class="login__cartao">
+        <div class="marca marca--grande"><span class="marca__icone">⚙</span> Central de Chamados</div>
+        <p class="login__subtitulo">Manutenção e Vendas</p>
+        <label>Usuário<input name="login" value="admin" autocomplete="username" required></label>
+        <label>Senha<input name="senha" type="password" value="admin123" autocomplete="current-password" required></label>
+        <button class="botao botao--primario botao--largo" type="submit">Entrar</button>
+        <p class="login__dica">Usuários de teste: <b>admin / admin123</b> ou <b>atendente / atendente123</b></p>
+        <p id="erro-login" class="erro" hidden></p>
+    </form>
+</section>
+
+<!-- ============ SISTEMA ============ -->
+<div id="tela-app" class="app" hidden>
+    <aside class="menu">
+        <div class="marca"><span class="marca__icone">⚙</span> Chamados</div>
+        <nav>
+            <button class="menu__item ativo" data-tela="painel">📊 Painel</button>
+            <button class="menu__item" data-tela="chamados">🎫 Chamados</button>
+            <button class="menu__item" data-tela="clientes">👤 Clientes</button>
+            <button class="menu__item" data-tela="atendentes">🧑‍🔧 Atendentes</button>
+        </nav>
+        <div class="menu__rodape">
+            <a href="/swagger-ui.html" target="_blank" class="menu__link">📘 Documentação da API</a>
+            <div class="usuario"><span id="usuario-nome"></span><small id="usuario-perfil"></small></div>
+            <button id="botao-sair" class="botao botao--fantasma botao--largo">Sair</button>
+        </div>
+    </aside>
+
+    <main class="conteudo">
+        <!-- PAINEL -->
+        <section id="painel" class="tela">
+            <header class="cabecalho">
+                <div><h1>Painel</h1><p class="sutil">Visão geral dos atendimentos</p></div>
+                <button class="botao botao--primario" data-acao="novo-chamado">+ Novo chamado</button>
+            </header>
+            <div id="indicadores" class="indicadores"></div>
+            <h2>Chamados que precisam de atenção</h2>
+            <div id="painel-lista"></div>
+        </section>
+
+        <!-- CHAMADOS -->
+        <section id="chamados" class="tela" hidden>
+            <header class="cabecalho">
+                <div><h1>Chamados</h1><p class="sutil">Todos os chamados de manutenção e vendas</p></div>
+                <button class="botao botao--primario" data-acao="novo-chamado">+ Novo chamado</button>
+            </header>
+            <div class="filtros">
+                <select id="filtro-status"><option value="">Todos os status</option></select>
+                <select id="filtro-tipo"><option value="">Todos os tipos</option></select>
+                <select id="filtro-prioridade"><option value="">Todas as prioridades</option></select>
+            </div>
+            <div id="lista-chamados"></div>
+        </section>
+
+        <!-- CLIENTES -->
+        <section id="clientes" class="tela" hidden>
+            <header class="cabecalho">
+                <div><h1>Clientes</h1><p class="sutil">Quem abre os chamados</p></div>
+                <button class="botao botao--primario" data-acao="novo-cliente">+ Novo cliente</button>
+            </header>
+            <div id="lista-clientes"></div>
+        </section>
+
+        <!-- ATENDENTES -->
+        <section id="atendentes" class="tela" hidden>
+            <header class="cabecalho">
+                <div><h1>Atendentes</h1><p class="sutil">Técnicos de manutenção e vendedores</p></div>
+                <button class="botao botao--primario so-admin" data-acao="novo-atendente">+ Novo atendente</button>
+            </header>
+            <div id="lista-atendentes"></div>
+        </section>
+    </main>
+</div>
+
+<!-- ============ JANELA (MODAL) ============ -->
+<div id="modal" class="modal" hidden>
+    <div class="modal__fundo" data-acao="fechar-modal"></div>
+    <div class="modal__caixa">
+        <header class="modal__topo">
+            <h2 id="modal-titulo"></h2>
+            <button class="botao botao--fantasma" data-acao="fechar-modal" aria-label="Fechar">✕</button>
+        </header>
+        <div id="modal-corpo" class="modal__corpo"></div>
+    </div>
+</div>
+
+<div id="avisos" class="avisos"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
