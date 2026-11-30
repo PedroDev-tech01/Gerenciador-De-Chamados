@@ -150,8 +150,13 @@ async function api(caminho, { metodo = 'GET', corpo } = {}) {
     if (resposta.status === 204) return null;
 
     const texto = await resposta.text();
-    const dados = texto ? JSON.parse(texto) : null;
-    if (!resposta.ok) throw new Error(mensagemDeErro(dados, resposta.status));
+    const ehJson = (resposta.headers.get('Content-Type') ?? '').includes('json');
+    const dados = texto && ehJson ? JSON.parse(texto) : null;
+    if (!resposta.ok) {
+        const falha = new Error(mensagemDeErro(dados, resposta.status));
+        falha.status = resposta.status;
+        throw falha;
+    }
     return dados;
 }
 
@@ -177,7 +182,9 @@ $('#form-login').addEventListener('submit', async evento => {
         sessionStorage.setItem('token', token);
         await iniciar();
     } catch (falha) {
-        erro.textContent = 'Usuário ou senha inválidos.';
+        erro.textContent = falha.status === 401
+            ? 'Usuário ou senha inválidos.'
+            : 'Não foi possível conectar ao servidor da API. Verifique se ele está no ar.';
         erro.hidden = false;
     }
 });
