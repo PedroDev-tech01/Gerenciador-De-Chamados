@@ -11,7 +11,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>br.com.chamados</groupId>
+    <groupId>umc.devapp</groupId>
     <artifactId>gerenciador-chamados</artifactId>
     <version>1.0.0</version>
     <name>gerenciador-chamados</name>

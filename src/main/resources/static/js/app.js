@@ -17,7 +17,13 @@ const ROTULOS = {
         HARDWARE: 'Hardware', SOFTWARE: 'Software', REDE: 'Rede', PREDIAL: 'Predial',
         ORCAMENTO: 'Orçamento', NEGOCIACAO: 'Negociação', POS_VENDA: 'Pós-venda', TROCA_DEVOLUCAO: 'Troca/devolução'
     },
-    tipoAutor: { CLIENTE: 'Cliente', ATENDENTE: 'Atendente', SISTEMA: 'Sistema' }
+    tipoAutor: { CLIENTE: 'Cliente', ATENDENTE: 'Atendente', SISTEMA: 'Sistema' },
+    canal: { EMAIL: 'E-mail', WHATSAPP: 'WhatsApp', SMS: 'SMS' },
+    // Ações (padrão Command no back-end: ICommand + AcaoChamadoFactory)
+    acao: {
+        'iniciar-atendimento': '▶ Iniciar atendimento', 'aguardar-cliente': '⏸ Aguardar cliente',
+        'resolver': '✔ Resolver', 'reabrir': '↺ Reabrir', 'fechar': '■ Fechar', 'cancelar': '✕ Cancelar'
+    }
 };
 
 const CATEGORIAS_POR_TIPO = {
@@ -25,15 +31,7 @@ const CATEGORIAS_POR_TIPO = {
     VENDAS: ['ORCAMENTO', 'NEGOCIACAO', 'POS_VENDA', 'TROCA_DEVOLUCAO']
 };
 
-// Mesmo fluxo do padrão State no back-end (StatusChamado.java)
-const PROXIMOS_STATUS = {
-    ABERTO: ['EM_ATENDIMENTO', 'CANCELADO'],
-    EM_ATENDIMENTO: ['AGUARDANDO_CLIENTE', 'RESOLVIDO', 'CANCELADO'],
-    AGUARDANDO_CLIENTE: ['EM_ATENDIMENTO', 'CANCELADO'],
-    RESOLVIDO: ['EM_ATENDIMENTO', 'FECHADO'],
-    FECHADO: [],
-    CANCELADO: []
-};
+const STATUS_FINAIS = ['FECHADO', 'CANCELADO'];
 const STATUS_ATIVOS = ['ABERTO', 'EM_ATENDIMENTO', 'AGUARDANDO_CLIENTE'];
 
 const CORES_STATUS = {
@@ -110,6 +108,8 @@ function nomeAtendente(id) {
     if (!id) return 'Sem atendente';
     return estado.atendentes.find(a => a.id === id)?.nome ?? '—';
 }
+
+const atendenteDoChamado = c => c.atendenteNome ?? 'Sem atendente';
 
 function perfis() {
     if (!estado.token) return [];
@@ -294,8 +294,8 @@ function tabelaChamados(chamados, textoVazio) {
         <tr class="clicavel" data-id="${esc(c.id)}">
             <td><div><b>${esc(c.titulo)}</b></div><div class="protocolo">${esc(c.protocolo)}</div></td>
             <td>${esc(ROTULOS.tipo[c.tipo])}<br><small class="sutil">${esc(ROTULOS.categoria[c.categoria])}</small></td>
-            <td>${esc(nomeCliente(c.clienteId))}</td>
-            <td>${esc(nomeAtendente(c.atendenteId))}</td>
+            <td>${esc(c.clienteNome)}</td>
+            <td>${esc(atendenteDoChamado(c))}</td>
             <td>${etiquetaPrioridade(c.prioridade)}</td>
             <td>${etiquetaStatus(c.status)} ${c.atrasado ? etiqueta('Atrasado', 'atrasado') : ''}</td>
             <td>${dataHora(c.prazoAtendimento)}</td>
@@ -377,7 +377,7 @@ async function abrirDetalheChamado(id) {
 }
 
 function htmlDetalhe(c, interacoes, avaliacao) {
-    const finalizado = PROXIMOS_STATUS[c.status].length === 0;
+    const finalizado = STATUS_FINAIS.includes(c.status);
     const cliente = estado.clientes.find(cl => cl.id === c.clienteId);
 
     const blocoAtribuicao = finalizado ? '' : `
@@ -393,14 +393,14 @@ function htmlDetalhe(c, interacoes, avaliacao) {
             </div>
         </div>`;
 
-    const blocoStatus = finalizado ? '' : `
+    const blocoStatus = c.acoesPermitidas.length === 0 ? '' : `
         <div class="bloco">
-            <h3>Mudar status</h3>
+            <h3>Ações</h3>
             <textarea id="campo-observacao" placeholder="Observação (opcional) — vai para o histórico"></textarea>
             <div class="linha" style="margin-top:10px">
-                ${PROXIMOS_STATUS[c.status].map(s => `
-                    <button class="botao ${s === 'CANCELADO' ? 'botao--perigo' : ''}" data-novo-status="${s}">
-                        → ${esc(ROTULOS.status[s])}
+                ${c.acoesPermitidas.map(acao => `
+                    <button class="botao ${acao === 'cancelar' ? 'botao--perigo' : ''}" data-acao-chamado="${esc(acao)}">
+                        ${esc(ROTULOS.acao[acao] ?? acao)}
                     </button>`).join('')}
             </div>
         </div>`;
@@ -441,8 +441,8 @@ function htmlDetalhe(c, interacoes, avaliacao) {
             <span class="protocolo">Protocolo ${esc(c.protocolo)}</span>
         </div>
         <div class="dados">
-            <div class="dado"><small>Cliente</small>${esc(cliente?.nome ?? '—')} ${cliente?.vip ? etiqueta('VIP', 'vip') : ''}</div>
-            <div class="dado"><small>Atendente</small>${esc(nomeAtendente(c.atendenteId))}</div>
+            <div class="dado"><small>Cliente</small>${esc(c.clienteNome)} ${cliente?.vip ? etiqueta('VIP', 'vip') : ''}</div>
+            <div class="dado"><small>Atendente</small>${esc(atendenteDoChamado(c))}</div>
             <div class="dado"><small>Aberto em</small>${dataHora(c.dataAbertura)}</div>
             <div class="dado"><small>Prazo (SLA)</small>${dataHora(c.prazoAtendimento)}</div>
             ${c.localAtendimento ? `<div class="dado"><small>Local</small>${esc(c.localAtendimento)}</div>` : ''}
@@ -486,11 +486,11 @@ function ligarAcoesDoDetalhe(chamado) {
         }), 'Atendente atribuído.');
     });
 
-    $$('[data-novo-status]').forEach(botao => botao.addEventListener('click', () => {
-        const status = botao.dataset.novoStatus;
+    $$('[data-acao-chamado]').forEach(botao => botao.addEventListener('click', () => {
+        const acao = botao.dataset.acaoChamado;
         const observacao = $('#campo-observacao').value.trim() || null;
-        executar(() => api(`/chamados/${chamado.id}/status`, { metodo: 'PATCH', corpo: { status, observacao } }),
-            `Status alterado para ${ROTULOS.status[status]}.`);
+        executar(() => api(`/chamados/${chamado.id}/acoes/${acao}`, { metodo: 'POST', corpo: { observacao } }),
+            `Ação executada: ${ROTULOS.acao[acao] ?? acao}.`);
     }));
 
     $('#form-interacao')?.addEventListener('submit', evento => {
@@ -521,13 +521,14 @@ async function carregarClientes() {
         return;
     }
     $('#lista-clientes').innerHTML = `<table class="tabela">
-        <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>CPF/CNPJ</th><th>Situação</th><th></th></tr></thead>
+        <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>CPF/CNPJ</th><th>Avisos por</th><th>Situação</th><th></th></tr></thead>
         <tbody>${estado.clientes.map(c => `
             <tr>
                 <td><b>${esc(c.nome)}</b> ${c.vip ? etiqueta('VIP', 'vip') : ''}<br><small class="sutil">${esc(c.empresa ?? '')}</small></td>
                 <td>${esc(c.email)}</td>
                 <td>${esc(c.telefone)}</td>
                 <td>${esc(c.documento)}</td>
+                <td>${esc(ROTULOS.canal[c.canalPreferido] ?? '—')}</td>
                 <td>${c.ativo ? etiqueta('Ativo', 'status-RESOLVIDO') : etiqueta('Inativo', 'status-CANCELADO')}</td>
                 <td class="linha">
                     <button class="botao botao--pequeno" data-ver-chamados="${esc(c.id)}">Chamados</button>
@@ -570,6 +571,7 @@ function abrirFormularioCliente(cliente = null) {
             <label>Telefone com DDD<input name="telefone" required placeholder="(11) 98765-4321" value="${v('telefone')}"></label>
             <label>CPF ou CNPJ<input name="documento" required placeholder="Somente números ou com pontuação" value="${v('documento')}"></label>
             <label>Empresa<input name="empresa" maxlength="120" placeholder="Opcional" value="${v('empresa')}"></label>
+            <label>Avisar o cliente por<select name="canalPreferido">${opcoes(ROTULOS.canal, cliente?.canalPreferido ?? 'EMAIL')}</select></label>
             <label class="caixa-selecao inteiro"><input type="checkbox" name="vip" ${cliente?.vip ? 'checked' : ''}> Cliente VIP (prazo de atendimento pela metade)</label>
             <div class="acoes">
                 <button type="button" class="botao botao--fantasma" data-acao="fechar-modal">Cancelar</button>

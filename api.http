@@ -41,7 +41,8 @@ Content-Type: application/json
   "telefone": "(11) 98765-4321",
   "documento": "529.982.247-25",
   "empresa": "Empresa X",
-  "vip": true
+  "vip": true,
+  "canalPreferido": "WHATSAPP"
 }
 
 ###
@@ -106,19 +107,16 @@ Content-Type: application/json
 
 { "tipoAutor": "ATENDENTE", "mensagem": "Troquei o cabo de força, testando." }
 
-### 10) Erro esperado (422): pular de EM_ATENDIMENTO para FECHADO
-PATCH {{base}}/chamados/{{chamadoId}}/status
+### 10) Erro esperado (422): ação "fechar" com o chamado EM_ATENDIMENTO (Command + State)
+POST {{base}}/chamados/{{chamadoId}}/acoes/fechar
+Authorization: Bearer {{token}}
+
+### 11) Resolver o chamado (Command: ResolverChamadoAction)
+POST {{base}}/chamados/{{chamadoId}}/acoes/resolver
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "status": "FECHADO" }
-
-### 11) Resolver o chamado
-PATCH {{base}}/chamados/{{chamadoId}}/status
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{ "status": "RESOLVIDO", "observacao": "Fonte substituída, impressora funcionando." }
+{ "observacao": "Fonte substituída, impressora funcionando." }
 
 ### 12) Avaliar (1:1) — fecha o chamado
 POST {{base}}/chamados/{{chamadoId}}/avaliacao

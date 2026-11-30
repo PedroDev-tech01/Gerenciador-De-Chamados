@@ -7,7 +7,7 @@ on:
 
 jobs:
   testes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
@@ -80,9 +80,9 @@ jobs:
           curl -sf -X POST http://localhost:8080/api/chamados/$ID/atribuicao -H "$AUTH" -H 'Content-Type: application/json' -d '{}' \
             | python3 -c "import sys,json; d=json.load(sys.stdin); assert d['status']=='EM_ATENDIMENTO' and d['atendenteId'], d"
           echo "== transição proibida deve dar 422 =="
-          test "$(curl -s -o /dev/null -w '%{http_code}' -X PATCH http://localhost:8080/api/chamados/$ID/status -H "$AUTH" -H 'Content-Type: application/json' -d '{"status":"FECHADO"}')" = "422"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/chamados/$ID/acoes/fechar -H "$AUTH")" = "422"
           echo "== resolver e avaliar (1:1) =="
-          curl -sf -X PATCH http://localhost:8080/api/chamados/$ID/status -H "$AUTH" -H 'Content-Type: application/json' -d '{"status":"RESOLVIDO"}' > /dev/null
+          curl -sf -X POST http://localhost:8080/api/chamados/$ID/acoes/resolver -H "$AUTH" -H 'Content-Type: application/json' -d '{"observacao":"Resolvido no teste"}' > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/chamados/$ID/avaliacao -H "$AUTH" -H 'Content-Type: application/json' -d '{"nota":5,"problemaResolvido":true}')" = "201"
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/chamados/$ID/avaliacao -H "$AUTH" -H 'Content-Type: application/json' -d '{"nota":4,"problemaResolvido":true}')" = "409"
           echo "== perfil ATENDENTE não cadastra atendente (403) =="

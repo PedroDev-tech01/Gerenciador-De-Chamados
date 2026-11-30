@@ -5,7 +5,7 @@
       "type": "java",
       "name": "▶ Rodar o sistema",
       "request": "launch",
-      "mainClass": "br.com.chamados.GerenciadorChamadosApplication",
+      "mainClass": "umc.devapp.gerenciadorChamados.GerenciadorChamadosApplication",
       "projectName": "gerenciador-chamados",
       "console": "integratedTerminal"
     }
