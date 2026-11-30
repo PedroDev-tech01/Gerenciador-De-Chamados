@@ -351,14 +351,27 @@ A cada `push` na `main`, o GitHub Actions **compila, roda todos os testes, publi
 
 ## 📐 Diagramas
 
-Todos estão em [`docs/diagramas.md`](docs/diagramas.md):
+Versão editável (Mermaid) em [`docs/diagramas.md`](docs/diagramas.md). Imagens PNG em [`docs/imagens`](docs/imagens).
 
-1. Classes: domínio e relacionamentos
-2. Classes: padrões de projeto (Decorator, Strategy e Factory)
-3. Sequência: abrir chamado (passando pela pilha de decorators)
-4. Sequência: atribuição automática (Strategy)
-5. Sequência: avaliação (relacionamento 1:1)
-6. Sequência: login e uso do JWT
-7. Estados: fluxo do chamado
+### Diagrama de classes — entidades e relacionamentos
+![Diagrama de classes do domínio](docs/imagens/1-classes-dominio.png)
+
+### Diagrama de classes — padrões de projeto (Decorator, Strategy, Factory)
+![Diagrama de classes dos padrões](docs/imagens/2-classes-padroes.png)
+
+### Diagrama de sequência — abrir chamado
+![Sequência: abrir chamado](docs/imagens/3-sequencia-abrir-chamado.png)
+
+### Diagrama de sequência — atribuição automática
+![Sequência: atribuição](docs/imagens/4-sequencia-atribuicao.png)
+
+### Diagrama de sequência — avaliação (1:1)
+![Sequência: avaliação](docs/imagens/5-sequencia-avaliacao.png)
+
+### Diagrama de sequência — login com JWT
+![Sequência: login](docs/imagens/6-sequencia-login.png)
+
+### Diagrama de estados — fluxo do chamado
+![Estados do chamado](docs/imagens/7-estados-chamado.png)
 
 A proposta de funcionalidades apresentada ao professor está em [`docs/PROPOSTA.md`](docs/PROPOSTA.md).

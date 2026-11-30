@@ -1,7 +1,7 @@
 # Diagramas
 
 Os diagramas estão em [Mermaid](https://mermaid.js.org/), que o GitHub desenha automaticamente.
-Para exportar como imagem (PNG/SVG) para slides, cole o bloco em <https://mermaid.live> e use *Actions → Download*.
+Também há uma **imagem PNG de cada diagrama** na pasta [`docs/imagens`](imagens), pronta para usar nos slides.
 
 ---
 
@@ -141,6 +141,8 @@ classDiagram
     Chamado --> Prioridade
 ```
 
+🖼️ Imagem PNG: [`imagens/1-classes-dominio.png`](imagens/1-classes-dominio.png)
+
 **Relacionamentos (critério "Implementação correta dos relacionamentos")**
 
 | Relacionamento | Cardinalidade | Como foi implementado no MongoDB |
@@ -234,6 +236,8 @@ classDiagram
     AvaliacaoService --> ChamadoService
 ```
 
+🖼️ Imagem PNG: [`imagens/2-classes-padroes.png`](imagens/2-classes-padroes.png)
+
 ---
 
 ## 3. Diagrama de sequência — abrir chamado (com o Decorator de SLA)
@@ -267,6 +271,8 @@ sequenceDiagram
     C-->>U: 201 Created + Location + ChamadoResponse
 ```
 
+🖼️ Imagem PNG: [`imagens/3-sequencia-abrir-chamado.png`](imagens/3-sequencia-abrir-chamado.png)
+
 ---
 
 ## 4. Diagrama de sequência — atribuição automática (Strategy)
@@ -297,6 +303,8 @@ sequenceDiagram
     A-->>C: Chamado
     C-->>U: 200 OK + ChamadoResponse
 ```
+
+🖼️ Imagem PNG: [`imagens/4-sequencia-atribuicao.png`](imagens/4-sequencia-atribuicao.png)
 
 ---
 
@@ -333,6 +341,8 @@ sequenceDiagram
     end
 ```
 
+🖼️ Imagem PNG: [`imagens/5-sequencia-avaliacao.png`](imagens/5-sequencia-avaliacao.png)
+
 ---
 
 ## 6. Diagrama de sequência — login e uso do token JWT
@@ -361,6 +371,8 @@ sequenceDiagram
     F-->>U: 200 OK (ou 401 / 403)
 ```
 
+🖼️ Imagem PNG: [`imagens/6-sequencia-login.png`](imagens/6-sequencia-login.png)
+
 ---
 
 ## 7. Fluxo de status (State)
@@ -380,3 +392,5 @@ stateDiagram-v2
     FECHADO --> [*]
     CANCELADO --> [*]
 ```
+
+🖼️ Imagem PNG: [`imagens/7-estados-chamado.png`](imagens/7-estados-chamado.png)
