@@ -98,6 +98,17 @@ function barraDePrazo(c) {
         ${data}</div>`;
 }
 
+function iniciais(nome) {
+    const partes = String(nome ?? '').trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) return '?';
+    return (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
+}
+
+function pessoa(nome, vazio = 'Sem atendente') {
+    if (!nome) return `<span class="pessoa pessoa--vazia"><span class="avatar">?</span>${esc(vazio)}</span>`;
+    return `<span class="pessoa"><span class="avatar">${esc(iniciais(nome))}</span>${esc(nome)}</span>`;
+}
+
 function etiqueta(texto, classe = '') {
     return `<span class="etiqueta ${classe}">${esc(texto)}</span>`;
 }
@@ -301,8 +312,46 @@ async function carregarPainel() {
     }));
 
     const ativos = pagina.conteudo.filter(c => STATUS_ATIVOS.includes(c.status));
-    $('#painel-lista').innerHTML = tabelaChamados(ativos, 'Nenhum chamado em andamento.');
+    const atrasados = ativos.filter(c => c.atrasado).length;
+    const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('#painel-data').textContent = hoje.charAt(0).toUpperCase() + hoje.slice(1);
+    $('#painel-resumo').innerHTML = ativos.length === 0
+        ? 'Nenhum chamado em andamento.'
+        : `${ativos.length} ${ativos.length === 1 ? 'chamado em andamento' : 'chamados em andamento'}`
+          + (atrasados > 0 ? `, <b class="texto-atrasado">${atrasados} fora do prazo</b>.` : ', todos dentro do prazo.');
+    atualizarContador(ativos.length);
+    $('#painel-lista').innerHTML = quadroChamados(ativos);
     ligarLinhasDeChamado('#painel-lista');
+}
+
+function atualizarContador(quantidade) {
+    const contador = $('#contador-ativos');
+    contador.textContent = quantidade;
+    contador.hidden = quantidade === 0;
+}
+
+// Quadro de ordens de serviço: uma coluna por situação, cartões ordenados pelo prazo
+function quadroChamados(chamados) {
+    return STATUS_ATIVOS.map(status => {
+        const daColuna = chamados.filter(c => c.status === status);
+        const cartoes = daColuna.length === 0
+            ? '<p class="quadro__vazio">Nada aqui.</p>'
+            : daColuna.map(c => `
+                <article class="cartao-chamado prioridade-borda-${esc(c.prioridade)}" data-id="${esc(c.id)}" tabindex="0">
+                    <div class="cartao-chamado__topo">
+                        ${etiquetaPrioridade(c.prioridade)}
+                        <span class="protocolo">${esc(c.protocolo)}</span>
+                    </div>
+                    <h3 class="cartao-chamado__titulo">${esc(c.titulo)}</h3>
+                    <p class="cartao-chamado__tipo">${esc(ROTULOS.tipo[c.tipo])}, ${esc(ROTULOS.categoria[c.categoria]).toLowerCase()}</p>
+                    <div class="cartao-chamado__pessoas">${pessoa(c.clienteNome)}${pessoa(c.atendenteNome)}</div>
+                    ${barraDePrazo(c)}
+                </article>`).join('');
+        return `<section class="quadro__coluna">
+            <header class="quadro__titulo"><span class="etiqueta status-${status}">${esc(ROTULOS.status[status])}</span><span class="quadro__total">${daColuna.length}</span></header>
+            ${cartoes}
+        </section>`;
+    }).join('');
 }
 
 // ===================== Chamados =====================
@@ -326,11 +375,11 @@ async function carregarChamados() {
 function tabelaChamados(chamados, textoVazio) {
     if (chamados.length === 0) return `<div class="vazio">${esc(textoVazio)}</div>`;
     const linhas = chamados.map(c => `
-        <tr class="clicavel" data-id="${esc(c.id)}">
+        <tr class="clicavel linha-prioridade-${esc(c.prioridade)}" data-id="${esc(c.id)}">
             <td><div><b>${esc(c.titulo)}</b></div><div class="protocolo">${esc(c.protocolo)}</div></td>
             <td>${esc(ROTULOS.tipo[c.tipo])}<br><small class="sutil">${esc(ROTULOS.categoria[c.categoria])}</small></td>
-            <td>${esc(c.clienteNome)}</td>
-            <td>${esc(atendenteDoChamado(c))}</td>
+            <td>${pessoa(c.clienteNome)}</td>
+            <td>${pessoa(c.atendenteNome)}</td>
             <td>${etiquetaPrioridade(c.prioridade)}</td>
             <td>${etiquetaStatus(c.status)}</td>
             <td>${barraDePrazo(c)}</td>
@@ -340,9 +389,27 @@ function tabelaChamados(chamados, textoVazio) {
         <tbody>${linhas}</tbody></table>`;
 }
 
+// Etapas do chamado, na ordem em que ele passa por elas
+function linhaDoTempo(status) {
+    if (status === 'CANCELADO') {
+        return `<ol class="etapas"><li class="etapa etapa--feita">Aberto</li><li class="etapa etapa--cancelada">Cancelado</li></ol>`;
+    }
+    const etapas = ['ABERTO', 'EM_ATENDIMENTO', 'RESOLVIDO', 'FECHADO'];
+    const atual = etapas.indexOf(status === 'AGUARDANDO_CLIENTE' ? 'EM_ATENDIMENTO' : status);
+    return `<ol class="etapas">${etapas.map((etapa, i) => {
+        const classe = i < atual ? 'etapa--feita' : i === atual ? 'etapa--atual' : '';
+        const nome = i === atual && status === 'AGUARDANDO_CLIENTE' ? 'Aguardando cliente' : ROTULOS.status[etapa];
+        return `<li class="etapa ${classe}">${esc(nome)}</li>`;
+    }).join('')}</ol>`;
+}
+
 function ligarLinhasDeChamado(container) {
-    $$(`${container} tr[data-id]`).forEach(linha =>
-        linha.addEventListener('click', () => abrirDetalheChamado(linha.dataset.id)));
+    $$(`${container} [data-id]`).forEach(linha => {
+        linha.addEventListener('click', () => abrirDetalheChamado(linha.dataset.id));
+        linha.addEventListener('keydown', evento => {
+            if (evento.key === 'Enter') abrirDetalheChamado(linha.dataset.id);
+        });
+    });
 }
 
 function abrirFormularioChamado() {
@@ -469,15 +536,16 @@ function htmlDetalhe(c, interacoes, avaliacao) {
         </form>`;
 
     return `
+        ${linhaDoTempo(c.status)}
         <div class="detalhe__cabeca">
-            ${etiquetaStatus(c.status)} ${etiquetaPrioridade(c.prioridade)}
+            ${etiquetaPrioridade(c.prioridade)}
             ${etiqueta(ROTULOS.tipo[c.tipo])} ${etiqueta(ROTULOS.categoria[c.categoria])}
             ${c.atrasado ? etiqueta('Atrasado', 'atrasado') : ''}
             <span class="protocolo">Protocolo ${esc(c.protocolo)}</span>
         </div>
         <div class="dados">
-            <div class="dado"><small>Cliente</small>${esc(c.clienteNome)} ${cliente?.vip ? etiqueta('VIP', 'vip') : ''}</div>
-            <div class="dado"><small>Atendente</small>${esc(atendenteDoChamado(c))}</div>
+            <div class="dado"><small>Cliente</small>${pessoa(c.clienteNome)} ${cliente?.vip ? etiqueta('VIP', 'vip') : ''}</div>
+            <div class="dado"><small>Atendente</small>${pessoa(c.atendenteNome)}</div>
             <div class="dado"><small>Aberto em</small>${dataHora(c.dataAbertura)}</div>
             <div class="dado"><small>Prazo (SLA)</small>${barraDePrazo(c)}</div>
             ${c.localAtendimento ? `<div class="dado"><small>Local</small>${esc(c.localAtendimento)}</div>` : ''}
@@ -559,7 +627,7 @@ async function carregarClientes() {
         <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>CPF/CNPJ</th><th>Avisos por</th><th>Situação</th><th></th></tr></thead>
         <tbody>${estado.clientes.map(c => `
             <tr>
-                <td><b>${esc(c.nome)}</b> ${c.vip ? etiqueta('VIP', 'vip') : ''}<br><small class="sutil">${esc(c.empresa ?? '')}</small></td>
+                <td><div class="pessoa pessoa--forte"><span class="avatar">${esc(iniciais(c.nome))}</span><div>${esc(c.nome)} ${c.vip ? etiqueta('VIP', 'vip') : ''}<br><small class="sutil">${esc(c.empresa ?? '')}</small></div></div></td>
                 <td>${esc(c.email)}</td>
                 <td>${esc(c.telefone)}</td>
                 <td>${esc(c.documento)}</td>
@@ -642,7 +710,7 @@ async function carregarAtendentes() {
         <thead><tr><th>Nome</th><th>Matrícula</th><th>E-mail</th><th>Especialidade</th><th>Situação</th><th></th></tr></thead>
         <tbody>${estado.atendentes.map(a => `
             <tr>
-                <td><b>${esc(a.nome)}</b></td>
+                <td><span class="pessoa pessoa--forte"><span class="avatar">${esc(iniciais(a.nome))}</span>${esc(a.nome)}</span></td>
                 <td>${esc(a.matricula)}</td>
                 <td>${esc(a.email)}</td>
                 <td>${etiqueta(ROTULOS.tipo[a.especialidade])}</td>

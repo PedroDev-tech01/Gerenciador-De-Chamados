@@ -39,10 +39,10 @@
     <aside class="menu">
         <div class="marca"><span class="marca__icone">C</span> Chamados</div>
         <nav>
-            <button class="menu__item ativo" data-tela="painel">Painel</button>
-            <button class="menu__item" data-tela="chamados">Chamados</button>
-            <button class="menu__item" data-tela="clientes">Clientes</button>
-            <button class="menu__item" data-tela="atendentes">Atendentes</button>
+            <button class="menu__item ativo" data-tela="painel"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="9" rx="1"/><rect x="11" y="2" width="7" height="5" rx="1"/><rect x="2" y="13" width="7" height="5" rx="1"/><rect x="11" y="9" width="7" height="9" rx="1"/></svg>Painel</button>
+            <button class="menu__item" data-tela="chamados"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/></svg>Chamados<span id="contador-ativos" class="menu__contador" hidden></span></button>
+            <button class="menu__item" data-tela="clientes"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/></svg>Clientes</button>
+            <button class="menu__item" data-tela="atendentes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5a4 4 0 0 0-4.9 5.2L3 13.3 6.7 17l4.6-4.6a4 4 0 0 0 5.2-4.9l-2.4 2.4-2.6-.7-.7-2.6z"/></svg>Atendentes</button>
         </nav>
         <div class="menu__rodape">
             <a href="/swagger-ui.html" target="_blank" class="menu__link">Documentação da API</a>
@@ -55,12 +55,12 @@
         <!-- PAINEL -->
         <section id="painel" class="tela">
             <header class="cabecalho">
-                <div><h1>Painel</h1><p class="sutil">Visão geral dos atendimentos</p></div>
+                <div><p id="painel-data" class="sutil cabecalho__data"></p><h1>Painel</h1><p id="painel-resumo" class="cabecalho__resumo"></p></div>
                 <button class="botao botao--primario" data-acao="novo-chamado">Novo chamado</button>
             </header>
             <div id="indicadores" class="indicadores"></div>
-            <h2>Chamados que precisam de atenção</h2>
-            <div id="painel-lista"></div>
+            <h2>Quadro de chamados em andamento</h2>
+            <div id="painel-lista" class="quadro"></div>
         </section>
 
         <!-- CHAMADOS -->

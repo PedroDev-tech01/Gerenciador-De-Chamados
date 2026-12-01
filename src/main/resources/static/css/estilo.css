@@ -140,6 +140,9 @@ textarea { resize: vertical; min-height: 80px; }
 }
 .menu nav { display: flex; flex-direction: column; gap: 2px; }
 .menu__item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
     text-align: left;
     background: none;
     border: none;
@@ -152,6 +155,20 @@ textarea { resize: vertical; min-height: 80px; }
 }
 .menu__item:hover { color: var(--branco); background: var(--grafite-claro); }
 .menu__item.ativo { color: var(--branco); border-left-color: var(--amarelo); background: var(--grafite-claro); }
+.menu__item svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; flex: none; }
+.menu__item.ativo svg { stroke: var(--amarelo); }
+.menu__contador {
+    margin-left: auto;
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 11px;
+    background: var(--amarelo);
+    color: var(--grafite);
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
 .menu__rodape { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
 .menu__link { color: #b8c2c8; font-size: 13px; }
 .menu__link:hover { color: var(--amarelo); }
@@ -161,6 +178,9 @@ textarea { resize: vertical; min-height: 80px; }
 
 .conteudo { padding: 40px 48px; max-width: 1240px; width: 100%; }
 .cabecalho { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
+.cabecalho__data { margin: 0 0 4px; font-size: 14px; }
+.cabecalho__resumo { margin: 8px 0 0; font-size: 18px; color: var(--grafite); max-width: 60ch; }
+.texto-atrasado { color: var(--vermelho); }
 
 /* ---------- Indicadores: uma faixa só, como um quadro de turno ---------- */
 .indicadores {
@@ -201,6 +221,8 @@ textarea { resize: vertical; min-height: 80px; }
 }
 .tabela td { padding: 13px 14px; border-bottom: 1px solid var(--cimento); vertical-align: middle; }
 .tabela tr:last-child td { border-bottom: none; }
+.tabela td:last-child:has(.botao) { white-space: nowrap; text-align: right; }
+.tabela td .botao + .botao { margin-left: 4px; }
 .tabela tbody tr.clicavel { cursor: pointer; }
 .tabela tbody tr.clicavel:hover { background: #fbf6dc; }
 .protocolo { font-size: 12px; color: var(--sutil); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
@@ -290,6 +312,7 @@ textarea { resize: vertical; min-height: 80px; }
 .dado small { display: block; color: var(--sutil); font-size: 12px; margin-bottom: 2px; }
 .descricao { white-space: pre-wrap; margin: 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--amarelo); max-width: 70ch; }
 .bloco { border-top: 1px solid var(--linha); padding-top: 18px; margin-top: 22px; }
+.bloco textarea { width: 100%; }
 .linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .linha > select, .linha > input { flex: 1; min-width: 180px; }
 
@@ -328,4 +351,96 @@ textarea { resize: vertical; min-height: 80px; }
     .formulario { grid-template-columns: 1fr; }
     .tabela { display: block; overflow-x: auto; }
     .mensagem { max-width: none; }
+}
+
+/* ---------- Pessoas (iniciais) ---------- */
+.pessoa { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pessoa--forte { font-weight: 700; white-space: normal; }
+.pessoa--vazia { color: var(--sutil); }
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--grafite);
+    color: var(--branco);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    flex: none;
+}
+.pessoa--vazia .avatar { background: transparent; border: 1.5px dashed #a9b3b8; color: var(--sutil); }
+
+/* ---------- Linhas da tabela com a cor da prioridade ---------- */
+.tabela tbody tr td:first-child { border-left: 4px solid transparent; }
+.tabela tbody tr.linha-prioridade-CRITICA td:first-child { border-left-color: var(--vermelho); }
+.tabela tbody tr.linha-prioridade-ALTA td:first-child { border-left-color: #e0731d; }
+.tabela tbody tr.linha-prioridade-MEDIA td:first-child { border-left-color: var(--amarelo); }
+.tabela tbody tr.linha-prioridade-BAIXA td:first-child { border-left-color: #c3cbcf; }
+
+/* ---------- Quadro de ordens de serviço ---------- */
+.quadro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.quadro__coluna { background: #dde1e4; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 120px; }
+.quadro__titulo { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 4px; }
+.quadro__titulo .etiqueta { font-size: 14px; font-weight: 700; }
+.quadro__total { font-weight: 800; font-stretch: 80%; font-size: 18px; color: var(--sutil); font-variant-numeric: tabular-nums; }
+.quadro__vazio { margin: 0; padding: 18px; text-align: center; color: var(--sutil); font-size: 14px; border: 1.5px dashed #b9c1c6; border-radius: 6px; }
+
+.cartao-chamado {
+    background: var(--branco);
+    border-radius: 6px;
+    border-top: 4px solid #c3cbcf;
+    padding: 12px 14px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 1px 0 #c9cfd3;
+}
+.cartao-chamado:hover { box-shadow: 0 0 0 2px var(--grafite); }
+.prioridade-borda-CRITICA { border-top-color: var(--vermelho); }
+.prioridade-borda-ALTA { border-top-color: #e0731d; }
+.prioridade-borda-MEDIA { border-top-color: var(--amarelo); }
+.cartao-chamado__topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cartao-chamado__titulo { margin: 2px 0 0; font-size: 17px; line-height: 1.2; }
+.cartao-chamado__tipo { margin: 0; font-size: 13px; color: var(--sutil); }
+.cartao-chamado__pessoas { display: flex; flex-direction: column; gap: 4px; font-size: 13px; margin: 4px 0; }
+.cartao-chamado__pessoas .avatar { width: 22px; height: 22px; font-size: 10px; }
+.cartao-chamado .prazo { border-top: 1px solid var(--cimento); padding-top: 8px; }
+
+/* ---------- Etapas do chamado ---------- */
+.etapas { list-style: none; display: flex; margin: 0 0 20px; padding: 0; counter-reset: etapa; }
+.etapa {
+    flex: 1;
+    position: relative;
+    padding: 26px 6px 0 0;
+    font-size: 13px;
+    color: var(--sutil);
+}
+.etapa::before {
+    content: "";
+    position: absolute; left: 0; right: 0; top: 8px;
+    height: 4px;
+    background: var(--cimento);
+}
+.etapa::after {
+    content: "";
+    position: absolute; left: 0; top: 2px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--branco);
+    border: 3px solid #c3cbcf;
+    box-sizing: border-box;
+}
+.etapa--feita { color: var(--texto); }
+.etapa--feita::before { background: var(--grafite); }
+.etapa--feita::after { background: var(--grafite); border-color: var(--grafite); }
+.etapa--atual { color: var(--texto); font-weight: 700; }
+.etapa--atual::before { background: linear-gradient(to right, var(--amarelo) 50%, var(--cimento) 50%); }
+.etapa--atual::after { background: var(--amarelo); border-color: var(--grafite); }
+.etapa--cancelada { color: var(--vermelho); font-weight: 700; }
+.etapa--cancelada::after { background: var(--vermelho); border-color: var(--vermelho); }
+
+@media (max-width: 1000px) {
+    .quadro { grid-template-columns: 1fr; }
 }
