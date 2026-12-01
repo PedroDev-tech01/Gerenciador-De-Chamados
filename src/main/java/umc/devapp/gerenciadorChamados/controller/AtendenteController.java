@@ -58,13 +58,13 @@ public class AtendenteController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulta um atendente")
-    public AtendenteResponse buscar(@PathVariable String id) {
+    public AtendenteResponse buscar(@PathVariable("id") String id) {
         return AtendenteResponse.de(atendentes.buscar(id));
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Desativa um atendente (exclusão lógica, somente ADMIN)")
-    public ResponseEntity<Void> desativar(@PathVariable String id) {
+    public ResponseEntity<Void> desativar(@PathVariable("id") String id) {
         atendentes.desativar(id);
         return ResponseEntity.noContent().build();
     }
@@ -72,7 +72,7 @@ public class AtendenteController {
     @GetMapping("/{id}/chamados")
     @Operation(summary = "Chamados atribuídos ao atendente (relacionamento 1:n)")
     public PaginaResposta<ChamadoResponse> chamadosDoAtendente(
-            @PathVariable String id,
+            @PathVariable("id") String id,
             @PageableDefault(size = 20, sort = "dataAbertura", direction = Sort.Direction.DESC) Pageable paginacao) {
         atendentes.buscar(id);
         LocalDateTime agora = LocalDateTime.now(relogio);

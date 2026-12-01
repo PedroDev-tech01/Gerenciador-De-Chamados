@@ -56,19 +56,19 @@ public class ClienteController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulta um cliente")
-    public ClienteResponse buscar(@PathVariable String id) {
+    public ClienteResponse buscar(@PathVariable("id") String id) {
         return ClienteResponse.de(clientes.buscar(id));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Atualiza os dados de um cliente")
-    public ClienteResponse atualizar(@PathVariable String id, @Valid @RequestBody ClienteRequest requisicao) {
+    public ClienteResponse atualizar(@PathVariable("id") String id, @Valid @RequestBody ClienteRequest requisicao) {
         return ClienteResponse.de(clientes.atualizar(id, requisicao.paraDados()));
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Desativa um cliente (exclusão lógica, somente ADMIN)")
-    public ResponseEntity<Void> desativar(@PathVariable String id) {
+    public ResponseEntity<Void> desativar(@PathVariable("id") String id) {
         clientes.desativar(id);
         return ResponseEntity.noContent().build();
     }
@@ -76,7 +76,7 @@ public class ClienteController {
     @GetMapping("/{id}/chamados")
     @Operation(summary = "Chamados do cliente (relacionamento 1:n)")
     public PaginaResposta<ChamadoResponse> chamadosDoCliente(
-            @PathVariable String id,
+            @PathVariable("id") String id,
             @PageableDefault(size = 20, sort = "dataAbertura", direction = Sort.Direction.DESC) Pageable paginacao) {
         LocalDateTime agora = LocalDateTime.now(relogio);
         return PaginaResposta.de(chamados.listarDoCliente(id, paginacao), chamado -> ChamadoResponse.de(chamado, agora, chamados.acoesPermitidas(chamado)));

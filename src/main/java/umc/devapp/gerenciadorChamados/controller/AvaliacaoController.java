@@ -31,7 +31,7 @@ public class AvaliacaoController {
 
     @PostMapping
     @Operation(summary = "Avalia um chamado RESOLVIDO e o fecha (409 se já avaliado)")
-    public ResponseEntity<AvaliacaoResponse> avaliar(@PathVariable String chamadoId,
+    public ResponseEntity<AvaliacaoResponse> avaliar(@PathVariable("chamadoId") String chamadoId,
                                                      @Valid @RequestBody AvaliacaoRequest requisicao) {
         Avaliacao avaliacao = chamados.avaliar(chamadoId, requisicao);
         return ResponseEntity.created(Localizacao.daRequisicaoAtual()).body(AvaliacaoResponse.de(chamadoId, avaliacao));
@@ -39,7 +39,7 @@ public class AvaliacaoController {
 
     @GetMapping
     @Operation(summary = "Consulta a avaliação do chamado (404 se ainda não avaliado)")
-    public AvaliacaoResponse buscar(@PathVariable String chamadoId) {
+    public AvaliacaoResponse buscar(@PathVariable("chamadoId") String chamadoId) {
         return AvaliacaoResponse.de(chamadoId, chamados.buscarAvaliacao(chamadoId));
     }
 }

@@ -63,9 +63,9 @@ public class ChamadoController {
     @GetMapping
     @Operation(summary = "Lista chamados com filtros opcionais e paginação")
     public PaginaResposta<ChamadoResponse> listar(
-            @RequestParam(required = false) StatusChamado status,
-            @RequestParam(required = false) TipoChamado tipo,
-            @RequestParam(required = false) Prioridade prioridade,
+            @RequestParam(name = "status", required = false) StatusChamado status,
+            @RequestParam(name = "tipo", required = false) TipoChamado tipo,
+            @RequestParam(name = "prioridade", required = false) Prioridade prioridade,
             @PageableDefault(size = 20, sort = "dataAbertura", direction = Sort.Direction.DESC) Pageable paginacao) {
         FiltroChamado filtro = new FiltroChamado(status, tipo, prioridade);
         return PaginaResposta.de(chamados.listar(filtro, paginacao), this::resposta);
@@ -79,13 +79,13 @@ public class ChamadoController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulta um chamado (404 se o id não existir)")
-    public ChamadoResponse buscar(@PathVariable String id) {
+    public ChamadoResponse buscar(@PathVariable("id") String id) {
         return resposta(chamados.buscar(id));
     }
 
     @PostMapping("/{id}/acoes/{acao}")
     @Operation(summary = "Executa uma ação (Command): iniciar-atendimento, aguardar-cliente, resolver, reabrir, fechar, cancelar")
-    public ChamadoResponse executarAcao(@PathVariable String id, @PathVariable String acao,
+    public ChamadoResponse executarAcao(@PathVariable("id") String id, @PathVariable("acao") String acao,
                                         @Valid @RequestBody(required = false) AcaoRequest requisicao,
                                         Principal usuario) {
         Chamado chamado = chamados.executarAcao(id, acao, AcaoRequest.observacaoDe(requisicao), usuario.getName());
@@ -94,14 +94,14 @@ public class ChamadoController {
 
     @PostMapping("/{id}/atribuicao")
     @Operation(summary = "Atribui um atendente (sem atendenteId, escolhe o de menor carga)")
-    public ChamadoResponse atribuir(@PathVariable String id,
+    public ChamadoResponse atribuir(@PathVariable("id") String id,
                                     @RequestBody(required = false) AtribuirRequest requisicao) {
         return resposta(atribuicao.atribuir(id, AtribuirRequest.atendenteDe(requisicao)));
     }
 
     @GetMapping("/{id}/interacoes")
     @Operation(summary = "Histórico de interações do chamado (relacionamento 1:N)")
-    public List<InteracaoResponse> listarInteracoes(@PathVariable String id) {
+    public List<InteracaoResponse> listarInteracoes(@PathVariable("id") String id) {
         return chamados.buscar(id).listarInteracoes().stream()
                 .map(InteracaoResponse::de)
                 .toList();
@@ -109,7 +109,7 @@ public class ChamadoController {
 
     @PostMapping("/{id}/interacoes")
     @Operation(summary = "Registra uma interação no histórico do chamado")
-    public ResponseEntity<InteracaoResponse> registrarInteracao(@PathVariable String id,
+    public ResponseEntity<InteracaoResponse> registrarInteracao(@PathVariable("id") String id,
                                                                 @Valid @RequestBody InteracaoRequest requisicao,
                                                                 Principal usuario) {
         Chamado chamado = chamados.registrarInteracao(id, usuario.getName(), requisicao.tipoAutor(),
