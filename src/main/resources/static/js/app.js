@@ -279,14 +279,15 @@ async function carregarApi() {
     if (!quadro.getAttribute('src')) quadro.setAttribute('src', '/swagger-ui.html');
     let tentativas = 0;
     const entregarToken = setInterval(() => {
-        const swagger = quadro.contentWindow?.ui;
         tentativas += 1;
+        const swagger = quadro.contentWindow?.ui;
         if (swagger?.authActions) {
             swagger.authActions.authorize({
                 bearer: { name: 'bearer', schema: { type: 'http', scheme: 'bearer' }, value: estado.token }
             });
+            clearInterval(entregarToken);
         }
-        if (swagger?.authActions || tentativas > 40) clearInterval(entregarToken);
+        if (tentativas > 240) clearInterval(entregarToken);
     }, 250);
 }
 

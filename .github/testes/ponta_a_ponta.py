@@ -228,9 +228,16 @@ def testar_tela(chrome):
 
         pagina.click("[data-tela=api]")
         pagina.frame_locator("#quadro-api").locator(".swagger-ui .opblock").first.wait_for()
-        pagina.wait_for_function("() => { const ui = document.querySelector('#quadro-api').contentWindow.ui;"
-                                 " return ui && ui.authSelectors.authorized() && ui.authSelectors.authorized().size > 0; }")
-        verdade("tela: aba API mostra o Swagger já logado", True)
+        verdade("tela: aba API mostra o Swagger", True)
+        try:
+            pagina.wait_for_function("() => { const ui = document.querySelector('#quadro-api').contentWindow.ui;"
+                                     " return ui && ui.authSelectors.authorized() && ui.authSelectors.authorized().size > 0; }",
+                                     timeout=20000)
+            verdade("tela: Swagger recebe o token de quem está logado", True)
+        except Exception:
+            estado_ui = pagina.evaluate("() => { const ui = document.querySelector('#quadro-api').contentWindow.ui;"
+                                        " return ui ? JSON.stringify(ui.authSelectors.definitionsToAuthorize()) : 'sem ui'; }")
+            verdade(f"tela: Swagger recebe o token de quem está logado ({estado_ui})", False)
 
         pagina.click(".menu .tema button[data-tema=claro]")
         verdade("tela: troca para o tema claro", pagina.evaluate("document.documentElement.dataset.tema") == "claro")
