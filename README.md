@@ -70,6 +70,8 @@ exception/       erros de negócio
 
 ## 3. Decorator
 
+Abrir no código: [PrazoSla](src/main/java/umc/devapp/gerenciadorChamados/decorator/PrazoSla.java), [PrazoPorPrioridade](src/main/java/umc/devapp/gerenciadorChamados/decorator/PrazoPorPrioridade.java), [PrazoSlaDecorator](src/main/java/umc/devapp/gerenciadorChamados/decorator/PrazoSlaDecorator.java), [ClienteVipDecorator](src/main/java/umc/devapp/gerenciadorChamados/decorator/ClienteVipDecorator.java), [PrazoSlaFactory](src/main/java/umc/devapp/gerenciadorChamados/decorator/PrazoSlaFactory.java).
+
 Pasta `decorator/`. Calcula o prazo de atendimento do chamado. Cada regra é um decorator que envolve a anterior, sem framework, montados com `new` em `PrazoSlaFactory`:
 
 ```java
@@ -91,6 +93,8 @@ Exemplo: chamado de vendas, prioridade ALTA, cliente VIP, aberto numa quarta: 24
 
 ## 4. Outros padrões de projeto
 
+Abrir no código: [ChamadoBuilder](src/main/java/umc/devapp/gerenciadorChamados/entity/ChamadoBuilder.java), [ICommand](src/main/java/umc/devapp/gerenciadorChamados/command/ICommand.java), [ResolverChamadoAction](src/main/java/umc/devapp/gerenciadorChamados/command/ResolverChamadoAction.java), [AcaoChamadoFactory](src/main/java/umc/devapp/gerenciadorChamados/command/AcaoChamadoFactory.java), [EstrategiaAtribuicao](src/main/java/umc/devapp/gerenciadorChamados/strategy/EstrategiaAtribuicao.java), [StatusChamado](src/main/java/umc/devapp/gerenciadorChamados/entity/StatusChamado.java).
+
 | Padrão | Onde | Para que serve |
 |---|---|---|
 | Builder | `entity/ChamadoBuilder` | Monta o chamado: `new ChamadoBuilder().comTitulo(...).doCliente(...).constroi()` |
@@ -104,6 +108,8 @@ Exemplo: chamado de vendas, prioridade ALTA, cliente VIP, aberto numa quarta: 24
 
 ## 5. SOLID
 
+Abrir no código: [NotificadorDeChamado](src/main/java/umc/devapp/gerenciadorChamados/notificacao/NotificadorDeChamado.java), [ServicoNotificacao](src/main/java/umc/devapp/gerenciadorChamados/notificacao/ServicoNotificacao.java), [ChamadoService](src/main/java/umc/devapp/gerenciadorChamados/service/ChamadoService.java).
+
 | Princípio | No projeto |
 |---|---|
 | S: responsabilidade única | Cada service cuida de uma parte: `ChamadoService`, `AtribuicaoService`, `ClienteService`, `AtendenteService`. Cada decorator cuida de uma regra e cada command de uma ação. |
@@ -114,6 +120,8 @@ Exemplo: chamado de vendas, prioridade ALTA, cliente VIP, aberto numa quarta: 24
 
 ## 6. Calistenia de Objetos
 
+Abrir no código: [Interacoes](src/main/java/umc/devapp/gerenciadorChamados/entity/Interacoes.java), [Documento](src/main/java/umc/devapp/gerenciadorChamados/entity/valor/Documento.java), [Email](src/main/java/umc/devapp/gerenciadorChamados/entity/valor/Email.java), [Chamado](src/main/java/umc/devapp/gerenciadorChamados/entity/Chamado.java).
+
 - Sem `else` no projeto, só retorno antecipado.
 - Entidades sem setters: o estado muda por métodos como `atribuirA`, `alterarStatus` e `avaliar`.
 - Dados importantes viraram classes: `Email`, `Telefone`, `Documento` (valida CPF e CNPJ), `Protocolo` e `Nota`, em `entity/valor/`.
@@ -121,6 +129,8 @@ Exemplo: chamado de vendas, prioridade ALTA, cliente VIP, aberto numa quarta: 24
 - Nomes completos, sem abreviação, e métodos curtos.
 
 ## 7. Testes automatizados
+
+Abrir no código: [ChamadoServiceTest](src/test/java/umc/devapp/gerenciadorChamados/service/ChamadoServiceTest.java), [ChamadoRepositoryTest](src/test/java/umc/devapp/gerenciadorChamados/repository/ChamadoRepositoryTest.java), [PrazoSlaDecoratorTest](src/test/java/umc/devapp/gerenciadorChamados/decorator/PrazoSlaDecoratorTest.java), [application-test.properties](src/test/resources/application-test.properties).
 
 São 115 testes em `src/test/java`, com JUnit 5, Mockito e AssertJ. Para rodar: botão direito em `src/test/java` e depois Run 'All Tests'.
 
@@ -133,6 +143,8 @@ São 115 testes em `src/test/java`, com JUnit 5, Mockito e AssertJ. Para rodar: 
 O GitHub Actions roda os testes a cada envio para o repositório.
 
 ## 8. API REST
+
+Abrir no código: [ChamadoController](src/main/java/umc/devapp/gerenciadorChamados/controller/ChamadoController.java), [ManipuladorDeErros](src/main/java/umc/devapp/gerenciadorChamados/controller/ManipuladorDeErros.java), [ENDPOINTS.md](docs/ENDPOINTS.md).
 
 Todos os endpoints, com URL, verbo HTTP e retorno (código e JSON), estão em [docs/ENDPOINTS.md](docs/ENDPOINTS.md).
 
@@ -151,6 +163,8 @@ Todos os endpoints, com URL, verbo HTTP e retorno (código e JSON), estão em [d
 Códigos usados: 200, 201 (com cabeçalho `Location`), 204, 400, 401, 403, 404, 409 e 422. Os erros vêm no formato padrão `application/problem+json`.
 
 ## 9. Relacionamentos
+
+Abrir no código: [Chamado](src/main/java/umc/devapp/gerenciadorChamados/entity/Chamado.java), [Cliente](src/main/java/umc/devapp/gerenciadorChamados/entity/Cliente.java), [Avaliacao](src/main/java/umc/devapp/gerenciadorChamados/entity/Avaliacao.java).
 
 | Tipo | Relacionamento | No código |
 |---|---|---|
@@ -197,9 +211,13 @@ Os de sequência seguem o modelo "Cadastrar Produto" visto em aula: ator, tela (
 
 ## 11. Banco NoSQL (MongoDB)
 
+Abrir no código: [ChamadoRepository](src/main/java/umc/devapp/gerenciadorChamados/repository/ChamadoRepository.java), [application.yml](src/main/resources/application.yml).
+
 Os dados ficam no MongoDB, com Spring Data MongoDB. Os chamados são documentos, e o histórico de mensagens e a avaliação ficam dentro do próprio chamado. Ao rodar pela IDE, o MongoDB sobe embutido, sem instalar nada.
 
 ## 12. Segurança (Spring Security)
+
+Abrir no código: [SegurancaConfig](src/main/java/umc/devapp/gerenciadorChamados/security/SegurancaConfig.java), [EmissorDeToken](src/main/java/umc/devapp/gerenciadorChamados/security/EmissorDeToken.java).
 
 - O login devolve um token JWT que vale 8 horas.
 - As senhas são salvas com BCrypt.

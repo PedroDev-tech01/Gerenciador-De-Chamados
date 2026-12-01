@@ -19,7 +19,7 @@ import java.util.UUID;
 import static umc.devapp.gerenciadorChamados.exception.RegraNegocioException.exigir;
 
 /**
- * Entidade principal: um chamado de manutenção ou de vendas (17 atributos).
+ * Entidade principal: um chamado de manutenção ou de vendas (18 atributos).
  *
  * <p>Relacionamentos:
  * <ul>

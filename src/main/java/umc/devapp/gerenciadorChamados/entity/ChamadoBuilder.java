@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 /**
  * Padrão Builder com interface fluente:
- * o Chamado tem 17 atributos, então em vez de um construtor gigante usamos
+ * o Chamado tem 18 atributos, então em vez de um construtor gigante usamos
  *
  * <pre>
  * Chamado chamado = new ChamadoBuilder()
