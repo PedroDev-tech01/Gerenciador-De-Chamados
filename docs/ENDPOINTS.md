@@ -62,7 +62,7 @@ Os ids e datas abaixo são de exemplo.
 |---|---|
 | **url** | `/api/clientes?page=0&size=20` |
 | **verbo HTTP** | GET |
-| **retorno** | **200**: `{ "conteudo": [ {cliente}, ... ], "pagina": 0, "tamanho": 20, "totalElementos": 3, "totalPaginas": 1 }` |
+| **retorno** | **200**: `{ "conteudo": [ {cliente}, ... ], "pagina": 0, "tamanho": 20, "totalElementos": 10, "totalPaginas": 1 }` |
 
 ### Buscar cliente por id
 
@@ -186,7 +186,7 @@ Resposta (o mesmo formato é usado em todos os endpoints que devolvem chamado):
 |---|---|
 | **url** | `/api/chamados?status=ABERTO&tipo=VENDAS&prioridade=ALTA&page=0&size=20` (todos os filtros são opcionais) |
 | **verbo HTTP** | GET |
-| **retorno** | **200**: `{ "conteudo": [ {chamado}, ... ], "pagina": 0, "tamanho": 20, "totalElementos": 5, "totalPaginas": 1 }` |
+| **retorno** | **200**: `{ "conteudo": [ {chamado}, ... ], "pagina": 0, "tamanho": 20, "totalElementos": 21, "totalPaginas": 1 }` |
 
 ### Buscar chamado por id
 
@@ -202,7 +202,7 @@ Resposta (o mesmo formato é usado em todos os endpoints que devolvem chamado):
 |---|---|
 | **url** | `/api/chamados/indicadores` |
 | **verbo HTTP** | GET |
-| **retorno** | **200**: `{ "porStatus": { "ABERTO": 1, "EM_ATENDIMENTO": 2, "AGUARDANDO_CLIENTE": 0, "RESOLVIDO": 1, "FECHADO": 1, "CANCELADO": 0 }, "atrasados": 1, "total": 5 }` |
+| **retorno** | **200**: `{ "porStatus": { "ABERTO": 5, "EM_ATENDIMENTO": 5, "AGUARDANDO_CLIENTE": 3, "RESOLVIDO": 2, "FECHADO": 4, "CANCELADO": 2 }, "atrasados": 0, "total": 21 }` |
 
 ### Atribuir atendente (Strategy)
 
@@ -237,7 +237,7 @@ Resposta (o mesmo formato é usado em todos os endpoints que devolvem chamado):
 
 | url | verbo HTTP | corpo | retorno |
 |---|---|---|---|
-| `/api/chamados/{id}/interacoes` | GET |, | **200**: `[ { "autor": "ana", "tipoAutor": "ATENDENTE", "mensagem": "Troquei o cabo.", "dataHora": "2026-11-25T11:00:00" } ]` |
+| `/api/chamados/{id}/interacoes` | GET | |  **200**: `[ { "autor": "ana", "tipoAutor": "ATENDENTE", "mensagem": "Troquei o cabo.", "dataHora": "2026-11-25T11:00:00" } ]` |
 | `/api/chamados/{id}/interacoes` | POST | `{ "tipoAutor": "CLIENTE", "mensagem": "Pode vir à tarde?" }` | **201**: interação criada (o autor vem do token) · **422**: chamado fechado/cancelado |
 
 ### Avaliação (relacionamento 1:1)
@@ -245,7 +245,7 @@ Resposta (o mesmo formato é usado em todos os endpoints que devolvem chamado):
 | url | verbo HTTP | corpo | retorno |
 |---|---|---|---|
 | `/api/chamados/{id}/avaliacao` | POST | `{ "nota": 5, "comentario": "Atendimento rápido!", "problemaResolvido": true }` | **201**: `{ "chamadoId": "6751a1f0", "nota": 5, "comentario": "Atendimento rápido!", "problemaResolvido": true, "dataAvaliacao": "2026-11-25T15:00:00" }` e o chamado vai para FECHADO · **409**: já avaliado · **422**: chamado ainda não resolvido |
-| `/api/chamados/{id}/avaliacao` | GET |, | **200**: JSON da avaliação · **404**: chamado ainda sem avaliação |
+| `/api/chamados/{id}/avaliacao` | GET | |  **200**: JSON da avaliação · **404**: chamado ainda sem avaliação |
 
 ---
 

@@ -40,7 +40,7 @@ Cada chamado recebe um **protocolo**, um **prazo de atendimento (SLA)** calculad
 4. Abertura de chamado com geração de protocolo e cálculo automático do prazo (SLA).
 5. Regras de SLA combináveis: prioridade, chamado de vendas (−25%), cliente VIP (−50%), abertura no fim de semana (+dias) e prazo mínimo de 2h.
 6. Atribuição de atendente: manual ou automática, escolhendo o atendente apto com menor carga.
-7. Ações sobre o chamado (iniciar atendimento, aguardar cliente, resolver, reabrir, fechar, cancelar), cada uma liberada só no status certo: Aberto → Em atendimento → Aguardando cliente → Resolvido → Fechado / Cancelado.
+7. Ações sobre o chamado (iniciar atendimento, aguardar cliente, resolver, reabrir, fechar, cancelar), cada uma liberada só no status certo. O caminho normal é Aberto → Em atendimento → Resolvido → Fechado. Em atendimento pode ir para Aguardando cliente e voltar, Resolvido pode ser reaberto, e o chamado pode ser cancelado enquanto não estiver resolvido.
 8. Histórico de interações do chamado.
 9. Avaliação do atendimento (nota de 1 a 5), que fecha o chamado. É permitida uma única avaliação por chamado.
 10. Consultas paginadas com filtros (status, tipo e prioridade), chamados de um cliente e chamados de um atendente.
