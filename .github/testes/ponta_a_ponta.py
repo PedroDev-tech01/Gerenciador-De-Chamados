@@ -99,7 +99,7 @@ def testar_api():
     ch, cab = conferir("abrir chamado", 201, "POST", "/api/chamados", base, admin)
     verdade("protocolo no formato CHaaaammdd-XXXXXX", ch["protocolo"].startswith("CH") and len(ch["protocolo"]) == 17)
     verdade("chamado nasce ABERTO e sem atendente", ch["status"] == "ABERTO" and ch["atendenteId"] is None)
-    horas = (datetime.fromisoformat(ch["prazoAtendimento"]) - datetime.fromisoformat(ch["dataAbertura"])).total_seconds() / 3600
+    horas = (datetime.fromisoformat(ch["prazoAtendimento"][:19]) - datetime.fromisoformat(ch["dataAbertura"][:19])).total_seconds() / 3600
     verdade(f"Decorator: ALTA (24h) com cliente VIP (metade) dá 12h, mais dias se for fim de semana ({horas:.0f}h)",
             round(horas) in (12, 36, 60))
     cid = ch["id"]
