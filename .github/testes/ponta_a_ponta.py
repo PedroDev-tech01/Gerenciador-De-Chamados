@@ -47,6 +47,7 @@ def testar_api():
     print("\n== Acesso ==")
     conferir("tela inicial é pública", 200, "GET", "/")
     conferir("Swagger está no ar", 200, "GET", "/v3/api-docs")
+    conferir("ícone vermelho do site", 200, "GET", "/favicon.ico")
     conferir("sem token a API recusa", 401, "GET", "/api/chamados")
     conferir("senha errada", 401, "POST", "/api/auth/token", {"login": "admin", "senha": "errada"})
     conferir("login vazio", 400, "POST", "/api/auth/token", {"login": "", "senha": ""})
