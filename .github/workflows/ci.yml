@@ -59,7 +59,7 @@ jobs:
           AUTH="Authorization: Bearer $TOKEN"
           echo "== indicadores (dados de demonstração) =="
           curl -sf http://localhost:8080/api/chamados/indicadores -H "$AUTH" | tee indicadores.json
-          python3 -c "import json; d=json.load(open('indicadores.json')); assert d['total']==5, d; assert d['porStatus']['FECHADO']==1, d"
+          python3 -c "import json; d=json.load(open('indicadores.json')); assert d['total']==21, d; assert d['porStatus']['FECHADO']==4, d; assert d['porStatus']['CANCELADO']==2, d"
           echo; echo "== listas usadas pela tela =="
           for URL in "/api/chamados?size=100&sort=prazoAtendimento,asc" "/api/chamados?status=ABERTO" "/api/clientes?size=100&sort=nome" "/api/atendentes?size=100&sort=nome"; do
             echo "$URL"; curl -sf "http://localhost:8080$URL" -H "$AUTH" > /dev/null

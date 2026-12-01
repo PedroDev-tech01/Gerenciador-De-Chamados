@@ -6,11 +6,16 @@
     <title>Central de Chamados</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/css/estilo.css">
+    <script>
+        try { document.documentElement.dataset.tema = localStorage.getItem('tema') || 'escuro'; }
+        catch (e) { document.documentElement.dataset.tema = 'escuro'; }
+    </script>
 </head>
 <body>
 
 <!-- ============ TELA DE LOGIN ============ -->
 <section id="tela-login" class="login">
+    <div class="tema" role="group" aria-label="Tema"><button type="button" data-tema="escuro">Escuro</button><button type="button" data-tema="claro">Claro</button></div>
     <div class="login__apresentacao">
         <div class="marca"><span class="marca__icone">C</span> Central de Chamados</div>
         <div>
@@ -45,6 +50,7 @@
             <button class="menu__item" data-tela="atendentes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5a4 4 0 0 0-4.9 5.2L3 13.3 6.7 17l4.6-4.6a4 4 0 0 0 5.2-4.9l-2.4 2.4-2.6-.7-.7-2.6z"/></svg>Atendentes</button>
         </nav>
         <div class="menu__rodape">
+            <div class="tema" role="group" aria-label="Tema"><button type="button" data-tema="escuro">Escuro</button><button type="button" data-tema="claro">Claro</button></div>
             <a href="/swagger-ui.html" target="_blank" class="menu__link">Documentação da API</a>
             <div class="usuario"><span id="usuario-nome"></span><small id="usuario-perfil"></small></div>
             <button id="botao-sair" class="botao botao--fantasma botao--largo">Sair</button>

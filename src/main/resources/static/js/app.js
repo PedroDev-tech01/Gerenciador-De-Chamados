@@ -35,9 +35,24 @@ const STATUS_FINAIS = ['FECHADO', 'CANCELADO'];
 const STATUS_ATIVOS = ['ABERTO', 'EM_ATENDIMENTO', 'AGUARDANDO_CLIENTE'];
 
 const CORES_STATUS = {
-    ABERTO: '#2b5d8a', EM_ATENDIMENTO: '#c99f00', AGUARDANDO_CLIENTE: '#6a4c93',
-    RESOLVIDO: '#2f7d4f', FECHADO: '#9aa5ab', CANCELADO: '#c8361e'
+    ABERTO: 'var(--azul)', EM_ATENDIMENTO: 'var(--amarelo)', AGUARDANDO_CLIENTE: 'var(--roxo)',
+    RESOLVIDO: 'var(--verde)', FECHADO: 'var(--cinza)', CANCELADO: 'var(--vermelho)'
 };
+
+// ===================== Tema escuro / claro =====================
+
+function aplicarTema(tema) {
+    document.documentElement.dataset.tema = tema;
+    document.querySelectorAll('.tema button').forEach(botao => {
+        botao.setAttribute('aria-pressed', String(botao.dataset.tema === tema));
+    });
+    try { localStorage.setItem('tema', tema); } catch (e) { /* navegador sem armazenamento */ }
+}
+
+document.querySelectorAll('.tema button').forEach(botao => {
+    botao.addEventListener('click', () => aplicarTema(botao.dataset.tema));
+});
+aplicarTema(document.documentElement.dataset.tema || 'escuro');
 
 // ===================== Estado da tela =====================
 
@@ -294,12 +309,12 @@ async function carregarPainel() {
     ]);
 
     const cartoes = [
-        { rotulo: 'Total de chamados', numero: indicadores.total, cor: '#1f2a30', status: '' },
+        { rotulo: 'Total de chamados', numero: indicadores.total, cor: 'var(--texto)', status: '' },
         ...STATUS_ATIVOS.concat('RESOLVIDO').map(status => ({
             rotulo: ROTULOS.status[status], numero: indicadores.porStatus[status] ?? 0,
             cor: CORES_STATUS[status], status
         })),
-        { rotulo: 'Atrasados', numero: indicadores.atrasados, cor: '#c8361e', status: '' }
+        { rotulo: 'Atrasados', numero: indicadores.atrasados, cor: 'var(--vermelho)', status: '' }
     ];
     $('#indicadores').innerHTML = cartoes.map(c => `
         <div class="indicador" style="--cor:${c.cor}" data-status="${c.status}">
