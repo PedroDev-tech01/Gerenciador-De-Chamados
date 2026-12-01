@@ -281,13 +281,9 @@ async function carregarApi() {
     const entregarToken = setInterval(() => {
         tentativas += 1;
         const swagger = quadro.contentWindow?.ui;
-        if (swagger?.authActions) {
-            swagger.authActions.authorize({
-                bearer: { name: 'bearer', schema: { type: 'http', scheme: 'bearer' }, value: estado.token }
-            });
-            clearInterval(entregarToken);
-        }
-        if (tentativas > 240) clearInterval(entregarToken);
+        swagger?.preauthorizeApiKey?.('bearer', estado.token);
+        const logado = swagger?.authSelectors?.authorized()?.size > 0;
+        if (logado || tentativas > 240) clearInterval(entregarToken);
     }, 250);
 }
 
