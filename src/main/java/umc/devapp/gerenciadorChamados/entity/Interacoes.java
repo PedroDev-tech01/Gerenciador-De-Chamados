@@ -8,12 +8,10 @@ import java.util.Optional;
  * Coleção de primeira classe (Calistenia de Objetos): encapsula a lista de interações
  * e é imutável, cada registro devolve uma nova instância.
  */
-public final class Interacoes {
+public record Interacoes(List<Interacao> itens) {
 
-    private final List<Interacao> itens;
-
-    public Interacoes(List<Interacao> itens) {
-        this.itens = List.copyOf(itens);
+    public Interacoes {
+        itens = List.copyOf(itens);
     }
 
     public static Interacoes vazia() {
