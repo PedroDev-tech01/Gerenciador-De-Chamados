@@ -132,7 +132,7 @@ Abrir no código: [Interacoes](src/main/java/umc/devapp/gerenciadorChamados/enti
 
 Abrir no código: [ChamadoServiceTest](src/test/java/umc/devapp/gerenciadorChamados/service/ChamadoServiceTest.java), [ChamadoRepositoryTest](src/test/java/umc/devapp/gerenciadorChamados/repository/ChamadoRepositoryTest.java), [PrazoSlaDecoratorTest](src/test/java/umc/devapp/gerenciadorChamados/decorator/PrazoSlaDecoratorTest.java), [application-test.properties](src/test/resources/application-test.properties).
 
-São 115 testes em `src/test/java`, com JUnit 5, Mockito e AssertJ. Para rodar: botão direito em `src/test/java` e depois Run 'All Tests'.
+São 118 testes em `src/test/java`, com JUnit 5, Mockito e AssertJ. Para rodar: botão direito em `src/test/java` e depois Run 'All Tests'.
 
 - Padrão AAA em todos: `// Arrange`, `// Act`, `// Assert`.
 - Services: um teste de sucesso e um de erro para cada método (`service/`).
@@ -140,7 +140,7 @@ São 115 testes em `src/test/java`, com JUnit 5, Mockito e AssertJ. Para rodar: 
 - Entidades e padrões: Builder, Decorator, Command, State, Strategy e DIP.
 - Controllers: códigos HTTP 201, 400, 401, 403, 404 e 422.
 
-O GitHub Actions roda os testes a cada envio para o repositório.
+O GitHub Actions roda os testes a cada envio para o repositório. Depois ele liga o sistema de verdade e roda o teste ponta a ponta ([.github/testes/ponta_a_ponta.py](.github/testes/ponta_a_ponta.py)): passa por todos os endpoints conferindo os códigos HTTP e usa a tela no Chrome, do login até avaliar um chamado.
 
 ## 8. API REST
 
