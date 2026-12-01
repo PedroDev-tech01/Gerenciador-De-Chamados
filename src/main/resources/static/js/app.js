@@ -98,7 +98,11 @@ function duracao(ms) {
 function barraDePrazo(c) {
     const data = `<div class="prazo__data">${dataHora(c.prazoAtendimento)}</div>`;
     if (!STATUS_ATIVOS.includes(c.status)) {
-        return `<div class="prazo prazo--concluido"><div class="prazo__texto">Concluído</div>${data}</div>`;
+        const termino = c.dataFechamento ?? c.dataAtualizacao;
+        const noPrazo = new Date(termino).getTime() <= new Date(c.prazoAtendimento).getTime();
+        const texto = c.status === 'CANCELADO' ? 'Cancelado' : noPrazo ? 'Concluído no prazo' : 'Concluído com atraso';
+        return `<div class="prazo prazo--concluido"><div class="prazo__texto">${texto}</div>
+            <div class="prazo__data">em ${dataHora(termino)}</div></div>`;
     }
     const inicio = new Date(c.dataAbertura).getTime();
     const fim = new Date(c.prazoAtendimento).getTime();
@@ -111,6 +115,20 @@ function barraDePrazo(c) {
         <div class="prazo__texto">${texto}</div>
         <div class="prazo__barra"><span style="width:${Math.round(usado * 100)}%"></span></div>
         ${data}</div>`;
+}
+
+function formatarTelefone(numero) {
+    const d = String(numero ?? '').replace(/\D/g, '');
+    if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    return numero ?? '';
+}
+
+function formatarDocumento(numero) {
+    const d = String(numero ?? '').replace(/\D/g, '');
+    if (d.length === 11) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+    if (d.length === 14) return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`;
+    return numero ?? '';
 }
 
 function iniciais(nome) {
@@ -276,7 +294,14 @@ async function carregarCadastros() {
 // O Swagger abre dentro da tela e já recebe o token de quem está logado.
 async function carregarApi() {
     const quadro = $('#quadro-api');
-    if (!quadro.getAttribute('src')) quadro.setAttribute('src', '/swagger-ui.html');
+    if (!quadro.getAttribute('src')) {
+        quadro.addEventListener('load', () => {
+            const estilo = quadro.contentDocument.createElement('style');
+            estilo.textContent = '.swagger-ui .topbar { display: none; } .swagger-ui .information-container { padding-top: 8px; }';
+            quadro.contentDocument.head.appendChild(estilo);
+        });
+        quadro.setAttribute('src', '/swagger-ui.html');
+    }
     let tentativas = 0;
     const entregarToken = setInterval(() => {
         tentativas += 1;
@@ -399,7 +424,10 @@ async function carregarChamados() {
         .filter(([, id]) => $(id).value)
         .forEach(([nome, id]) => parametros.set(nome, $(id).value));
     const pagina = await api(`/chamados?${parametros}`);
-    $('#lista-chamados').innerHTML = tabelaChamados(pagina.conteudo, 'Nenhum chamado encontrado com esses filtros.');
+    const emAndamento = c => STATUS_ATIVOS.includes(c.status);
+    const chamados = [...pagina.conteudo.filter(emAndamento).sort((a, b) => a.prazoAtendimento.localeCompare(b.prazoAtendimento)),
+                      ...pagina.conteudo.filter(c => !emAndamento(c))];
+    $('#lista-chamados').innerHTML = tabelaChamados(chamados, 'Nenhum chamado encontrado com esses filtros.');
     ligarLinhasDeChamado('#lista-chamados');
 }
 
@@ -407,8 +435,9 @@ function tabelaChamados(chamados, textoVazio) {
     if (chamados.length === 0) return `<div class="vazio">${esc(textoVazio)}</div>`;
     const linhas = chamados.map(c => `
         <tr class="clicavel linha-prioridade-${esc(c.prioridade)}" data-id="${esc(c.id)}">
-            <td><div><b>${esc(c.titulo)}</b></div><div class="protocolo">${esc(c.protocolo)}</div></td>
-            <td>${esc(ROTULOS.tipo[c.tipo])}<br><small class="sutil">${esc(ROTULOS.categoria[c.categoria])}</small></td>
+            <td><div><b>${esc(c.titulo)}</b></div>
+                <div class="sutil tipo-chamado">${esc(ROTULOS.tipo[c.tipo])}, ${esc(ROTULOS.categoria[c.categoria]).toLowerCase()}</div>
+                <div class="protocolo">${esc(c.protocolo)}</div></td>
             <td>${pessoa(c.clienteNome)}</td>
             <td>${pessoa(c.atendenteNome)}</td>
             <td>${etiquetaPrioridade(c.prioridade)}</td>
@@ -416,7 +445,7 @@ function tabelaChamados(chamados, textoVazio) {
             <td>${barraDePrazo(c)}</td>
         </tr>`).join('');
     return `<table class="tabela">
-        <thead><tr><th>Chamado</th><th>Tipo</th><th>Cliente</th><th>Atendente</th><th>Prioridade</th><th>Status</th><th>Prazo</th></tr></thead>
+        <thead><tr><th>Chamado</th><th>Cliente</th><th>Atendente</th><th>Prioridade</th><th>Status</th><th>Prazo</th></tr></thead>
         <tbody>${linhas}</tbody></table>`;
 }
 
@@ -593,7 +622,7 @@ function htmlDetalhe(c, interacoes, avaliacao) {
             <ul class="historico">
                 ${interacoes.map(i => `
                     <li class="mensagem mensagem--${i.tipoAutor}">
-                        <div class="mensagem__autor">${i.tipoAutor === 'SISTEMA' ? dataHora(i.dataHora) : `${esc(i.autor)}, ${esc(ROTULOS.tipoAutor[i.tipoAutor]).toLowerCase()}, em ${dataHora(i.dataHora)}`}</div>
+                        <div class="mensagem__autor">${i.tipoAutor === 'SISTEMA' ? dataHora(i.dataHora) : `${esc(i.autor)} (${esc(ROTULOS.tipoAutor[i.tipoAutor]).toLowerCase()}), ${dataHora(i.dataHora)}`}</div>
                         ${esc(i.mensagem)}
                     </li>`).join('')}
             </ul>
@@ -655,16 +684,13 @@ async function carregarClientes() {
         return;
     }
     $('#lista-clientes').innerHTML = `<table class="tabela">
-        <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>CPF/CNPJ</th><th>Avisos por</th><th>Situação</th><th></th></tr></thead>
+        <thead><tr><th>Nome</th><th>Contato</th><th>CPF/CNPJ</th><th></th></tr></thead>
         <tbody>${estado.clientes.map(c => `
             <tr>
-                <td><div class="pessoa pessoa--forte"><span class="avatar">${esc(iniciais(c.nome))}</span><div>${esc(c.nome)} ${c.vip ? etiqueta('VIP', 'vip') : ''}<br><small class="sutil">${esc(c.empresa ?? '')}</small></div></div></td>
-                <td>${esc(c.email)}</td>
-                <td>${esc(c.telefone)}</td>
-                <td>${esc(c.documento)}</td>
-                <td>${esc(ROTULOS.canal[c.canalPreferido] ?? '-')}</td>
-                <td>${c.ativo ? etiqueta('Ativo', 'status-RESOLVIDO') : etiqueta('Inativo', 'status-CANCELADO')}</td>
-                <td class="linha">
+                <td><div class="pessoa pessoa--forte"><span class="avatar">${esc(iniciais(c.nome))}</span><div>${esc(c.nome)} ${c.vip ? etiqueta('VIP', 'vip') : ''} ${c.ativo ? '' : etiqueta('Inativo', 'status-CANCELADO')}<br><small class="sutil">${esc(c.empresa ?? '')}</small></div></div></td>
+                <td class="contato">${esc(c.email)}<br><small class="sutil sem-quebra">${esc(formatarTelefone(c.telefone))}, avisos por ${esc((ROTULOS.canal[c.canalPreferido] ?? 'e-mail'))}</small></td>
+                <td class="sem-quebra">${esc(formatarDocumento(c.documento))}</td>
+                <td class="acoes">
                     <button class="botao botao--pequeno" data-ver-chamados="${esc(c.id)}">Chamados</button>
                     <button class="botao botao--pequeno" data-editar-cliente="${esc(c.id)}">Editar</button>
                     ${ehAdmin() && c.ativo ? `<button class="botao botao--pequeno botao--perigo" data-desativar-cliente="${esc(c.id)}">Desativar</button>` : ''}
@@ -746,7 +772,7 @@ async function carregarAtendentes() {
                 <td>${esc(a.email)}</td>
                 <td>${etiqueta(ROTULOS.tipo[a.especialidade])}</td>
                 <td>${a.ativo ? etiqueta('Ativo', 'status-RESOLVIDO') : etiqueta('Inativo', 'status-CANCELADO')}</td>
-                <td class="linha">
+                <td class="acoes">
                     <button class="botao botao--pequeno" data-chamados-atendente="${esc(a.id)}">Chamados</button>
                     ${ehAdmin() && a.ativo ? `<button class="botao botao--pequeno botao--perigo" data-desativar-atendente="${esc(a.id)}">Desativar</button>` : ''}
                 </td>

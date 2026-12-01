@@ -108,7 +108,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 textarea { resize: vertical; min-height: 80px; }
 
 /* ---------- Marca ---------- */
-.marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; font-stretch: 85%; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; font-stretch: 85%; white-space: nowrap; }
+.menu .marca { font-size: 17px; font-stretch: 78%; }
 .marca__icone {
     display: grid; place-items: center;
     width: 32px; height: 32px; border-radius: 50%;
@@ -211,7 +212,8 @@ textarea { resize: vertical; min-height: 80px; }
 .usuario { display: flex; flex-direction: column; font-weight: 700; }
 .usuario small { color: var(--sutil); font-weight: 500; }
 
-.conteudo { padding: 40px 48px; max-width: 1240px; width: 100%; }
+.conteudo { padding: 40px 40px; max-width: 1240px; width: 100%; min-width: 0; }
+#lista-chamados, #lista-clientes, #lista-atendentes { overflow-x: auto; }
 .cabecalho { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
 .cabecalho__data { margin: 0 0 4px; font-size: 14px; }
 .cabecalho__resumo { margin: 8px 0 0; font-size: 18px; max-width: 60ch; }
@@ -247,18 +249,25 @@ textarea { resize: vertical; min-height: 80px; }
     overflow: hidden;
 }
 .tabela th {
+    white-space: nowrap;
     text-align: left;
     font-size: 13px;
     font-weight: 600;
     color: var(--sutil);
-    padding: 12px 14px;
+    padding: 12px 12px;
     background: var(--superficie-2);
     border-bottom: 1px solid var(--linha);
 }
-.tabela td { padding: 13px 14px; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+.tabela td { padding: 12px 12px; border-bottom: 1px solid var(--linha); vertical-align: middle; }
 .tabela tr:last-child td { border-bottom: none; }
-.tabela td:last-child:has(.botao) { white-space: nowrap; text-align: right; }
-.tabela td .botao + .botao { margin-left: 4px; }
+.tabela td.acoes { white-space: nowrap; text-align: right; }
+.tabela td.acoes .botao + .botao { margin-left: 4px; }
+.tabela td.acoes .botao--pequeno { padding: 5px 9px; font-size: 12.5px; }
+.tabela td.contato { white-space: nowrap; }
+.tabela td.sem-quebra { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tabela td:first-child { min-width: 190px; }
+.tipo-chamado { font-size: 13px; margin-top: 2px; }
+small.sem-quebra { white-space: nowrap; }
 .tabela tbody tr.clicavel { cursor: pointer; }
 .tabela tbody tr.clicavel:hover { background: var(--superficie-2); }
 .protocolo { font-size: 12px; color: var(--sutil); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
