@@ -690,7 +690,7 @@ async function carregarClientes() {
         <tbody>${estado.clientes.map(c => `
             <tr>
                 <td><div class="pessoa pessoa--forte"><span class="avatar">${esc(iniciais(c.nome))}</span><div>${esc(c.nome)} ${c.vip ? etiqueta('VIP', 'vip') : ''} ${c.ativo ? '' : etiqueta('Inativo', 'status-CANCELADO')}<br><small class="sutil">${esc(c.empresa ?? '')}</small></div></div></td>
-                <td class="contato">${esc(c.email)}<br><small class="sutil sem-quebra">${esc(formatarTelefone(c.telefone))}, avisos por ${esc((ROTULOS.canal[c.canalPreferido] ?? 'e-mail'))}</small></td>
+                <td class="contato">${esc(c.email)}<br><small class="sutil sem-quebra">${esc(formatarTelefone(c.telefone))}, avisos por ${esc(c.canalPreferido === 'EMAIL' || !c.canalPreferido ? 'e-mail' : ROTULOS.canal[c.canalPreferido])}</small></td>
                 <td class="sem-quebra">${esc(formatarDocumento(c.documento))}</td>
                 <td class="acoes">
                     <button class="botao botao--pequeno" data-ver-chamados="${esc(c.id)}">Chamados</button>
