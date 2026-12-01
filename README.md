@@ -22,13 +22,18 @@ Feito em Java 21 com Spring Boot 3.5, MongoDB e Spring Security.
 
 ## 1. Como rodar
 
-No IntelliJ, clone o repositório (Clone Repository na tela inicial) e rode a classe `GerenciadorChamadosApplication`. Não precisa instalar banco: o MongoDB sobe embutido junto com o sistema.
+Precisa do IntelliJ e do Java 21. Não precisa instalar banco: o MongoDB sobe embutido junto com o sistema.
+
+1. No IntelliJ, clique em Clone Repository e cole o endereço deste repositório.
+2. Se pedir o JDK, vá em File > Project Structure > Project e baixe a versão 21.
+3. Rode a classe `GerenciadorChamadosApplication` pelo triângulo verde.
+4. Abra http://localhost:8080 no navegador.
 
 - Sistema: http://localhost:8080
 - Usuários: `admin` / `admin123` ou `atendente` / `atendente123`
 - Documentação da API (Swagger): http://localhost:8080/swagger-ui.html
 
-O sistema já sobe com clientes, atendentes e chamados de exemplo. Passo a passo completo em [COMO-RODAR.md](COMO-RODAR.md).
+O sistema já sobe com clientes, atendentes e chamados de exemplo. Na primeira vez ele baixa as bibliotecas e o banco embutido, então precisa de internet e demora um pouco mais.
 
 ## 2. O sistema
 

@@ -75,34 +75,14 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- MongoDB embutido: sobe sozinho junto com o sistema, sem instalar nada além do Java -->
+        <dependency>
+            <groupId>de.flapdoodle.embed</groupId>
+            <artifactId>de.flapdoodle.embed.mongo.spring3x</artifactId>
+            <version>${flapdoodle.version}</version>
+        </dependency>
     </dependencies>
 
-    <profiles>
-        <!--
-            Perfil "local" (padrão): sobe um MongoDB embutido automaticamente.
-            É o que permite rodar o sistema direto na IDE, sem instalar nada além do Java.
-        -->
-        <profile>
-            <id>local</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-            </activation>
-            <dependencies>
-                <dependency>
-                    <groupId>de.flapdoodle.embed</groupId>
-                    <artifactId>de.flapdoodle.embed.mongo.spring3x</artifactId>
-                    <version>${flapdoodle.version}</version>
-                </dependency>
-            </dependencies>
-        </profile>
-        <!--
-            Perfil "producao": usado pelo Dockerfile (mvn -P producao). Sem banco embutido;
-            a aplicação conecta no MongoDB informado em SPRING_DATA_MONGODB_URI.
-        -->
-        <profile>
-            <id>producao</id>
-        </profile>
-    </profiles>
 
     <build>
         <plugins>

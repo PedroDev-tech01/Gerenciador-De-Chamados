@@ -46,24 +46,3 @@ Cada chamado recebe um **protocolo**, um **prazo de atendimento (SLA)** calculad
 10. Consultas paginadas com filtros (status, tipo e prioridade), chamados de um cliente e chamados de um atendente.
 11. Indicação de chamado **atrasado** (passou do prazo e ainda não foi finalizado).
 12. Aviso ao cliente a cada mudança, pelo canal que ele escolheu (e-mail, WhatsApp ou SMS).
-
-## 5. Padrões e práticas
-
-| Item | Onde |
-|---|---|
-| **Decorator (sem framework)** | Cálculo do SLA: `PrazoSla` + 4 decorators empilhados manualmente em `PrazoSlaFactory` |
-| Builder | `ChamadoBuilder` (interface fluente: `comTitulo(...).constroi()`) |
-| Command + Factory | `ICommand` + uma classe por ação + `AcaoChamadoFactory` |
-| DIP | `NotificadorDeChamado` depende da interface `ServicoNotificacao` (E-mail, WhatsApp, SMS) |
-| State | `StatusChamado` controla as transições permitidas |
-| Strategy | `EstrategiaAtribuicao` / `AtribuicaoPorMenorCarga` |
-| Factory | `PrazoSlaFactory`, `AcaoChamadoFactory` e `ServicoNotificacaoFactory` |
-| Template Method | `PrazoSlaDecorator.calcular()` chama `ajustar()` |
-| Repository | Repositórios Spring Data MongoDB |
-| SOLID e Calistenia de Objetos | Detalhado no README |
-| Testes unitários | JUnit 5 + Mockito + MockMvc, padrão AAA, positivo e negativo por método de Service, testes de repository |
-| REST | Verbos e códigos HTTP corretos, `Location`, paginação, erros RFC 7807, especificação em [`ENDPOINTS.md`](ENDPOINTS.md) |
-
-## 6. Tecnologias
-
-Java 21 · Spring Boot 3.5 · **MongoDB** · **Spring Security + JWT** · **Docker / Docker Compose + CI no GitHub Actions** · Swagger/OpenAPI · JUnit 5 / Mockito / JaCoCo.
