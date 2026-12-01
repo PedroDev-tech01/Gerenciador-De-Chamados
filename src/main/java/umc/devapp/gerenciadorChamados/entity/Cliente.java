@@ -78,7 +78,7 @@ public class Cliente {
     /**
      * Lado "N" do relacionamento Cliente 1:N Chamado.
      */
-    public List<Chamado> listarChamados() {
+    public List<Chamado> listarChamados() {  // Relacionamento 1:N: chamados do cliente
         if (chamados == null) {
             return List.of();
         }

@@ -47,7 +47,7 @@ public class DominioConfig {
 
     @Bean
     public ServicoNotificacaoFactory servicoNotificacaoFactory() {
-        return new ServicoNotificacaoFactory(List.of(new EmailService(), new WhatsAppService(), new SmsService()));
+        return new ServicoNotificacaoFactory(List.of(new EmailService(), new WhatsAppService(), new SmsService()));  // Padrão DIP: as implementações são ligadas aqui
     }
 
     @Bean

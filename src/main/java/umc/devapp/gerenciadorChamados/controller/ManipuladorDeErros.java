@@ -34,7 +34,7 @@ public class ManipuladorDeErros extends ResponseEntityExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ManipuladorDeErros.class);
 
-    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    @ExceptionHandler(RecursoNaoEncontradoException.class)  // REST: id inexistente devolve 404
     public ProblemDetail naoEncontrado(RecursoNaoEncontradoException erro) {
         return problema(HttpStatus.NOT_FOUND, "Recurso não encontrado", erro.getMessage());
     }

@@ -22,7 +22,7 @@ public class NotificadorDeChamado {
         this.relogio = Objects.requireNonNull(relogio, "relogio");
     }
 
-    public void notificar(Chamado chamado, String mensagem) {
+    public void notificar(Chamado chamado, String mensagem) {  // Padrão DIP: só conhece a interface ServicoNotificacao
         Cliente cliente = chamado.getCliente();
         ServicoNotificacao servico = fabrica.criar(cliente.getCanalPreferido());
         String texto = "Chamado " + chamado.getProtocolo() + ": " + mensagem;

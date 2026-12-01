@@ -19,7 +19,7 @@ public abstract class AlterarStatusAction implements ICommand {
     }
 
     @Override
-    public final void executar(Chamado chamado, DadosAcao dados) {
+    public final void executar(Chamado chamado, DadosAcao dados) {  // Padrão Command: a ação executada
         if (!podeExecutar(chamado)) {
             throw new TransicaoStatusInvalidaException(chamado.getStatus(), destino);
         }

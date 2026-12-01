@@ -94,7 +94,7 @@ public class ChamadoBuilder {
         return this;
     }
 
-    public Chamado constroi() {
+    public Chamado constroi() {  // Padrão Builder: entrega o chamado pronto
         return new Chamado(this);
     }
 

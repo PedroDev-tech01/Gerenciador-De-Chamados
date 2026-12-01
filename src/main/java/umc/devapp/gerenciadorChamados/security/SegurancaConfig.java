@@ -63,7 +63,7 @@ public class SegurancaConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rotas -> rotas
-                        .requestMatchers(HttpMethod.POST, "/api/auth/token").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/token").permitAll()  // Segurança: permissões por perfil
                         .requestMatchers(ROTAS_PUBLICAS).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/atendentes").hasRole(Perfil.ADMIN.name())
                         .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole(Perfil.ADMIN.name())
@@ -107,7 +107,7 @@ public class SegurancaConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder();  // Segurança: senha com BCrypt
     }
 
     @Bean

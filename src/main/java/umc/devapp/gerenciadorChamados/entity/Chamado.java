@@ -49,24 +49,24 @@ public class Chamado {
     private StatusChamado status;
     @Indexed
     @DocumentReference
-    private Cliente cliente;
+    private Cliente cliente;  // Relacionamento N:1 com Cliente
     @Indexed
     @DocumentReference
-    private Atendente atendente;
+    private Atendente atendente;  // Relacionamento N:1 com Atendente
     private String localAtendimento;
     private BigDecimal valorEstimado;
     private LocalDateTime dataAbertura;
     private LocalDateTime prazoAtendimento;
     private LocalDateTime dataAtualizacao;
     private LocalDateTime dataFechamento;
-    private Interacoes interacoes;
-    private Avaliacao avaliacao;
+    private Interacoes interacoes;  // Relacionamento 1:N com Interacao
+    private Avaliacao avaliacao;  // Relacionamento 1:1 com Avaliacao
 
     protected Chamado() {
         // usado pelo Spring Data
     }
 
-    Chamado(ChamadoBuilder builder) {
+    Chamado(ChamadoBuilder builder) {  // Padrão Builder: o chamado recebe os dados do builder
         this.cliente = Objects.requireNonNull(builder.cliente(), "O chamado precisa de um cliente.");
         cliente.exigirAtivo();
         this.tipo = Objects.requireNonNull(builder.tipo(), "tipo");
@@ -102,7 +102,7 @@ public class Chamado {
         exigir(novoStatus != StatusChamado.EM_ATENDIMENTO || atendente != null,
                 "Atribua um atendente antes de iniciar o atendimento.");
         StatusChamado anterior = status;
-        this.status = status.irPara(novoStatus);
+        this.status = status.irPara(novoStatus);  // Padrão State: usado aqui para mudar o status
         this.dataFechamento = status.finalizado() ? agora : null;
         registrar(Interacao.doSistema("Status alterado de " + anterior + " para " + novoStatus + ".", agora));
     }
@@ -122,7 +122,7 @@ public class Chamado {
     /**
      * Relacionamento 1:1, só chamados RESOLVIDOS e ainda não avaliados recebem avaliação; avaliar fecha o chamado.
      */
-    public void avaliar(Avaliacao novaAvaliacao) {
+    public void avaliar(Avaliacao novaAvaliacao) {  // Relacionamento 1:1: registra a avaliação
         exigir(avaliacao == null, "Este chamado já foi avaliado.");
         exigir(status == StatusChamado.RESOLVIDO, "Somente chamados RESOLVIDOS podem ser avaliados.");
         this.avaliacao = Objects.requireNonNull(novaAvaliacao, "avaliacao");

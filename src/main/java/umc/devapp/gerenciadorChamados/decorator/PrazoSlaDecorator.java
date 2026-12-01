@@ -17,7 +17,7 @@ public abstract class PrazoSlaDecorator implements PrazoSla {
     }
 
     @Override
-    public final Duration calcular(ContextoSla contexto) {
+    public final Duration calcular(ContextoSla contexto) {  // Padrão Decorator: chama o prazo envolvido e ajusta
         Duration prazoAtual = envolvido.calcular(contexto);
         return ajustar(prazoAtual, contexto);
     }

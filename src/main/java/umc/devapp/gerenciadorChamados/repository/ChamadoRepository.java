@@ -13,7 +13,7 @@ import java.util.Collection;
 /**
  * Acesso aos dados dos chamados (papel do DAO, aqui implementado pelo Spring Data).
  */
-public interface ChamadoRepository extends MongoRepository<Chamado, String>, ChamadoConsultaRepository {
+public interface ChamadoRepository extends MongoRepository<Chamado, String>, ChamadoConsultaRepository {  // Banco MongoDB: repositório dos chamados
 
     /** Relacionamento Cliente 1:N Chamado. */
     @Query("{ 'cliente': ?0 }")

@@ -19,7 +19,7 @@ public final class PrazoSlaFactory {
     private PrazoSlaFactory() {
     }
 
-    public static PrazoSla padrao() {
+    public static PrazoSla padrao() {  // Padrão Decorator: montado aqui com new, sem framework
         PrazoSla prazo = new PrazoPorPrioridade();
         prazo = new VendasPrioritariasDecorator(prazo);
         prazo = new ClienteVipDecorator(prazo);

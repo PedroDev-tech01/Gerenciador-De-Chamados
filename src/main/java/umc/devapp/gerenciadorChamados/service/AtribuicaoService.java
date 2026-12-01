@@ -47,7 +47,7 @@ public class AtribuicaoService {
     }
 
     private Atendente escolherAutomaticamente(Chamado chamado) {
-        return estrategia.escolher(chamado.getTipo(), atendentes.cargasAtivas())
+        return estrategia.escolher(chamado.getTipo(), atendentes.cargasAtivas())  // Padrão Strategy: chamada aqui
                 .orElseThrow(() -> new RegraNegocioException(
                         "Nenhum atendente ativo disponível para chamados de " + chamado.getTipo() + "."));
     }

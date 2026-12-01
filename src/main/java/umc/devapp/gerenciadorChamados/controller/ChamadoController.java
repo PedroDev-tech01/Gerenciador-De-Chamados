@@ -55,7 +55,7 @@ public class ChamadoController {
 
     @PostMapping
     @Operation(summary = "Abre um chamado de manutenção ou de vendas")
-    public ResponseEntity<ChamadoResponse> abrir(@Valid @RequestBody AbrirChamadoRequest requisicao) {
+    public ResponseEntity<ChamadoResponse> abrir(@Valid @RequestBody AbrirChamadoRequest requisicao) {  // REST: POST /api/chamados devolve 201
         Chamado chamado = chamados.abrir(requisicao);
         return ResponseEntity.created(Localizacao.doNovoRecurso(chamado.getId())).body(resposta(chamado));
     }

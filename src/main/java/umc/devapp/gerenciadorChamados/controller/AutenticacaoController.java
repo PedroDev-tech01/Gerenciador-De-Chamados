@@ -31,7 +31,7 @@ public class AutenticacaoController {
     @PostMapping("/token")
     @SecurityRequirements
     @Operation(summary = "Gera um token JWT a partir de login e senha")
-    public TokenResponse emitirToken(@Valid @RequestBody LoginRequest requisicao) {
+    public TokenResponse emitirToken(@Valid @RequestBody LoginRequest requisicao) {  // Segurança: login gera o token JWT
         Authentication autenticacao = autenticador.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(requisicao.login(), requisicao.senha()));
         return TokenResponse.de(emissor.emitir(autenticacao));

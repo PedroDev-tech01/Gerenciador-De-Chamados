@@ -58,7 +58,7 @@ public enum StatusChamado {
 
     protected abstract Set<StatusChamado> proximosPermitidos();
 
-    public boolean podeIrPara(StatusChamado destino) {
+    public boolean podeIrPara(StatusChamado destino) {  // Padrão State: cada status sabe para onde pode ir
         return proximosPermitidos().contains(destino);
     }
 

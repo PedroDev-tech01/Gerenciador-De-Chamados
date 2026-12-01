@@ -67,9 +67,9 @@ public class ChamadoService {
     public Chamado abrir(AbrirChamadoRequest requisicao) {
         Cliente cliente = clientes.buscar(requisicao.clienteId());
         LocalDateTime agora = LocalDateTime.now(relogio);
-        Duration prazo = prazoSla.calcular(
+        Duration prazo = prazoSla.calcular(  // Padrão Decorator: usado aqui para calcular o prazo
                 new ContextoSla(requisicao.prioridade(), requisicao.tipo(), agora, cliente.isVip()));
-        Chamado chamado = new ChamadoBuilder()
+        Chamado chamado = new ChamadoBuilder()  // Padrão Builder: usado aqui para montar o chamado
                 .comTitulo(requisicao.titulo())
                 .comDescricao(requisicao.descricao())
                 .comTipo(requisicao.tipo())
@@ -81,7 +81,7 @@ public class ChamadoService {
                 .abertoEm(agora)
                 .comPrazoAtendimento(agora.plus(prazo))
                 .constroi();
-        notificador.notificar(chamado, "recebemos o seu chamado \"" + chamado.getTitulo() + "\".");
+        notificador.notificar(chamado, "recebemos o seu chamado \"" + chamado.getTitulo() + "\".");  // Padrão DIP: chamado aqui
         return chamados.save(chamado);
     }
 
@@ -108,8 +108,8 @@ public class ChamadoService {
      */
     public Chamado executarAcao(String id, String nomeDaAcao, String observacao, String autor) {
         Chamado chamado = buscar(id);
-        ICommand acao = fabricaDeAcoes.criar(nomeDaAcao);
-        acao.executar(chamado, new DadosAcao(autor, observacao, LocalDateTime.now(relogio)));
+        ICommand acao = fabricaDeAcoes.criar(nomeDaAcao);  // Padrão Factory: chamada aqui
+        acao.executar(chamado, new DadosAcao(autor, observacao, LocalDateTime.now(relogio)));  // Padrão Command: executado aqui
         notificador.notificar(chamado, "o status mudou para " + chamado.getStatus() + ".");
         return chamados.save(chamado);
     }

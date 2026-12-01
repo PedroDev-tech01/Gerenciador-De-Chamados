@@ -14,7 +14,7 @@ import java.util.Optional;
 public class AtribuicaoPorMenorCarga implements EstrategiaAtribuicao {
 
     @Override
-    public Optional<Atendente> escolher(TipoChamado tipo, List<CargaAtendente> candidatos) {
+    public Optional<Atendente> escolher(TipoChamado tipo, List<CargaAtendente> candidatos) {  // Padrão Strategy: escolhe quem tem menos chamados
         return candidatos.stream()
                 .filter(carga -> carga.atendente().podeAtender(tipo))
                 .min(Comparator.comparingLong(CargaAtendente::chamadosAtivos))

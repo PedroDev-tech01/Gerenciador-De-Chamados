@@ -29,7 +29,7 @@ public class AcaoChamadoFactory {
         acoes.put("cancelar", CancelarChamadoAction::new);
     }
 
-    public ICommand criar(String nomeDaAcao) {
+    public ICommand criar(String nomeDaAcao) {  // Padrão Factory: cria a ação pelo nome
         return Optional.ofNullable(acoes.get(nomeDaAcao))
                 .map(Supplier::get)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Ação", nomeDaAcao));
