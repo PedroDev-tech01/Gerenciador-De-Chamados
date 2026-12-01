@@ -33,6 +33,8 @@ public class AtendenteService {
     public Atendente cadastrar(String nome, Email email, String matricula, TipoChamado especialidade) {
         ConflitoException.seVerdadeiro(atendentes.existsByMatricula(matricula),
                 "Já existe um atendente com a matrícula " + matricula + ".");
+        ConflitoException.seVerdadeiro(atendentes.existsByEmailEndereco(email.endereco()),
+                "Já existe um atendente com o e-mail " + email + ".");
         Atendente atendente = new Atendente(nome, email, matricula, especialidade, LocalDateTime.now(relogio));
         return atendentes.save(atendente);
     }

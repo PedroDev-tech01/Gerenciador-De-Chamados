@@ -46,46 +46,15 @@ jobs:
           done
           cat app.log; exit 1
 
-      - name: Testar a API ponta a ponta
+      - name: Testar a API e a tela ponta a ponta
         run: |
-          set -e
-          echo "== tela inicial =="
-          curl -sf http://localhost:8080/ | grep -q "Central de Chamados"
-          echo "== sem token deve dar 401 =="
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/chamados)" = "401"
-          echo "== login =="
-          TOKEN=$(curl -sf -X POST http://localhost:8080/api/auth/token -H 'Content-Type: application/json' \
-            -d '{"login":"admin","senha":"admin123"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
-          AUTH="Authorization: Bearer $TOKEN"
-          echo "== indicadores (dados de demonstração) =="
-          curl -sf http://localhost:8080/api/chamados/indicadores -H "$AUTH" | tee indicadores.json
-          python3 -c "import json; d=json.load(open('indicadores.json')); assert d['total']==21, d; assert d['porStatus']['FECHADO']==4, d; assert d['porStatus']['CANCELADO']==2, d"
-          echo; echo "== listas usadas pela tela =="
-          for URL in "/api/chamados?size=100&sort=prazoAtendimento,asc" "/api/chamados?status=ABERTO" "/api/clientes?size=100&sort=nome" "/api/atendentes?size=100&sort=nome"; do
-            echo "$URL"; curl -sf "http://localhost:8080$URL" -H "$AUTH" > /dev/null
-          done
-          CLI=$(curl -sf "http://localhost:8080/api/clientes?size=1" -H "$AUTH" | python3 -c "import sys,json; print(json.load(sys.stdin)['conteudo'][0]['id'])")
-          curl -sf "http://localhost:8080/api/clientes/$CLI/chamados" -H "$AUTH" > /dev/null
-          echo; echo "== abrir chamado =="
-          CLIENTE=$(curl -sf "http://localhost:8080/api/clientes?size=1" -H "$AUTH" | python3 -c "import sys,json; print(json.load(sys.stdin)['conteudo'][0]['id'])")
-          CODIGO=$(curl -s -o novo.json -w '%{http_code}' -X POST http://localhost:8080/api/chamados -H "$AUTH" -H 'Content-Type: application/json' \
-            -d "{\"clienteId\":\"$CLIENTE\",\"titulo\":\"Teste CI\",\"descricao\":\"Aberto pelo CI\",\"tipo\":\"MANUTENCAO\",\"categoria\":\"REDE\",\"prioridade\":\"ALTA\"}")
-          cat novo.json; echo; test "$CODIGO" = "201"
-          ID=$(python3 -c "import json; print(json.load(open('novo.json'))['id'])")
-          echo "== atribuição automática =="
-          curl -sf -X POST http://localhost:8080/api/chamados/$ID/atribuicao -H "$AUTH" -H 'Content-Type: application/json' -d '{}' \
-            | python3 -c "import sys,json; d=json.load(sys.stdin); assert d['status']=='EM_ATENDIMENTO' and d['atendenteId'], d"
-          echo "== transição proibida deve dar 422 =="
-          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/chamados/$ID/acoes/fechar -H "$AUTH")" = "422"
-          echo "== resolver e avaliar (1:1) =="
-          curl -sf -X POST http://localhost:8080/api/chamados/$ID/acoes/resolver -H "$AUTH" -H 'Content-Type: application/json' -d '{"observacao":"Resolvido no teste"}' > /dev/null
-          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/chamados/$ID/avaliacao -H "$AUTH" -H 'Content-Type: application/json' -d '{"nota":5,"problemaResolvido":true}')" = "201"
-          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/chamados/$ID/avaliacao -H "$AUTH" -H 'Content-Type: application/json' -d '{"nota":4,"problemaResolvido":true}')" = "409"
-          echo "== perfil ATENDENTE não cadastra atendente (403) =="
-          TOKEN2=$(curl -sf -X POST http://localhost:8080/api/auth/token -H 'Content-Type: application/json' \
-            -d '{"login":"atendente","senha":"atendente123"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
-          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/atendentes -H "Authorization: Bearer $TOKEN2" -H 'Content-Type: application/json' -d '{"nome":"X","email":"x@x.com","matricula":"X1","especialidade":"VENDAS"}')" = "403"
-          echo "TUDO OK"
+          pip install -q playwright
+          python3 .github/testes/ponta_a_ponta.py "$(which google-chrome)"
+
+      - name: Conferir que o sistema não registrou nenhum erro
+        run: |
+          if grep -E "\bERROR\b" app.log; then exit 1; fi
+          echo "Nenhum erro no log do sistema."
 
       - name: Log do sistema (em caso de falha)
         if: failure()

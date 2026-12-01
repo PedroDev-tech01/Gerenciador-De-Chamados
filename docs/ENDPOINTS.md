@@ -38,7 +38,7 @@ Os ids e datas abaixo são de exemplo.
 | **verbo HTTP** | POST |
 | **corpo** | `{ "nome": "Maria Souza", "email": "maria@empresa.com", "telefone": "(11) 98765-4321", "documento": "529.982.247-25", "empresa": "Empresa X", "vip": true, "canalPreferido": "WHATSAPP" }` |
 | **retorno** | **201** + cabeçalho `Location: /api/clientes/6751a0c2` |
-| | **400**: campo obrigatório vazio ou CPF/CNPJ inválido |
+| | **400**: campo obrigatório vazio ou e-mail fora do formato · **422**: CPF/CNPJ ou telefone inválido |
 | | **409**: e-mail ou documento já cadastrado |
 
 ```json
@@ -212,7 +212,7 @@ Resposta (o mesmo formato é usado em todos os endpoints que devolvem chamado):
 | **verbo HTTP** | POST |
 | **corpo** | `{ "atendenteId": "6751a0d9" }` ou `{}` para escolha automática (menor carga) |
 | **retorno** | **200**: chamado com `status: "EM_ATENDIMENTO"` e `atendenteNome` preenchido |
-| | **404**: chamado ou atendente inexistente · **422**: nenhum atendente disponível ou especialidade errada |
+| | **404**: chamado ou atendente inexistente · **422**: nenhum atendente disponível, atendente inativo ou especialidade errada |
 
 ### Executar ação no chamado (Command + Factory)
 
@@ -238,7 +238,7 @@ Resposta (o mesmo formato é usado em todos os endpoints que devolvem chamado):
 | url | verbo HTTP | corpo | retorno |
 |---|---|---|---|
 | `/api/chamados/{id}/interacoes` | GET | |  **200**: `[ { "autor": "ana", "tipoAutor": "ATENDENTE", "mensagem": "Troquei o cabo.", "dataHora": "2026-11-25T11:00:00" } ]` |
-| `/api/chamados/{id}/interacoes` | POST | `{ "tipoAutor": "CLIENTE", "mensagem": "Pode vir à tarde?" }` | **201**: interação criada (o autor vem do token) · **422**: chamado fechado/cancelado |
+| `/api/chamados/{id}/interacoes` | POST | `{ "tipoAutor": "CLIENTE", "mensagem": "Pode vir à tarde?" }` | **201**: interação criada (o autor vem do token) · **422**: chamado fechado/cancelado ou tipoAutor SISTEMA |
 
 ### Avaliação (relacionamento 1:1)
 
@@ -261,4 +261,4 @@ Resposta (o mesmo formato é usado em todos os endpoints que devolvem chamado):
 | 403 | Perfil sem permissão |
 | 404 | Id inexistente (chamado, cliente, atendente, ação, avaliação) |
 | 409 | Duplicidade (e-mail, documento, matrícula, segunda avaliação) |
-| 422 | Regra de negócio (ação fora do fluxo, categoria incompatível, cliente desativado) |
+| 422 | Regra de negócio (ação fora do fluxo, categoria incompatível, cliente desativado, CPF/CNPJ inválido) |

@@ -3,6 +3,7 @@ package umc.devapp.gerenciadorChamados.entity;
 import umc.devapp.gerenciadorChamados.entity.valor.Email;
 import umc.devapp.gerenciadorChamados.entity.valor.Texto;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -14,6 +15,7 @@ import java.util.UUID;
  * Técnico de manutenção ou vendedor (lado "1" do relacionamento Atendente 1:n Chamado).
  */
 @Document("atendentes")
+@CompoundIndex(name = "email_unico", def = "{'email.endereco': 1}", unique = true)
 public class Atendente {
 
     @Id

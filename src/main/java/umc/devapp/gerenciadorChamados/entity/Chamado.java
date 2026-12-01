@@ -90,6 +90,7 @@ public class Chamado {
 
     public void atribuirA(Atendente novoAtendente, LocalDateTime agora) {
         exigir(!status.finalizado(), "Chamado finalizado não pode ser atribuído.");
+        exigir(novoAtendente.isAtivo(), "O atendente " + novoAtendente.getNome() + " está inativo.");
         exigir(novoAtendente.podeAtender(tipo),
                 "O atendente " + novoAtendente.getNome() + " não atende chamados de " + tipo + ".");
         this.atendente = novoAtendente;

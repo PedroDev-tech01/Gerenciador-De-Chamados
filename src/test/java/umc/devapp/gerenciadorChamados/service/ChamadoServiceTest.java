@@ -332,6 +332,18 @@ class ChamadoServiceTest {
             assertThatThrownBy(() -> servico.registrarInteracao(chamado.getId(), "maria", TipoAutor.CLIENTE, "Oi"))
                     .isInstanceOf(RegraNegocioException.class);
         }
+
+        @Test
+        @DisplayName("negativo: ninguém escreve como SISTEMA pela API (422)")
+        void negativoSistema() {
+            // Arrange
+            Chamado chamado = Fixtures.chamadoDeManutencao();
+
+            // Act + Assert
+            assertThatThrownBy(() -> servico.registrarInteracao(chamado.getId(), "maria", TipoAutor.SISTEMA, "Oi"))
+                    .isInstanceOf(RegraNegocioException.class);
+            verify(chamados, never()).save(any());
+        }
     }
 
     @Nested

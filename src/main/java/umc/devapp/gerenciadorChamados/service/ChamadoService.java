@@ -22,6 +22,7 @@ import umc.devapp.gerenciadorChamados.entity.TipoAutor;
 import umc.devapp.gerenciadorChamados.entity.valor.Nota;
 import umc.devapp.gerenciadorChamados.exception.ConflitoException;
 import umc.devapp.gerenciadorChamados.exception.RecursoNaoEncontradoException;
+import umc.devapp.gerenciadorChamados.exception.RegraNegocioException;
 import umc.devapp.gerenciadorChamados.notificacao.NotificadorDeChamado;
 import umc.devapp.gerenciadorChamados.repository.ChamadoRepository;
 
@@ -118,6 +119,8 @@ public class ChamadoService {
     }
 
     public Chamado registrarInteracao(String id, String autor, TipoAutor tipoAutor, String mensagem) {
+        RegraNegocioException.exigir(tipoAutor != TipoAutor.SISTEMA,
+                "Mensagens do sistema são geradas automaticamente.");
         Chamado chamado = buscar(id);
         chamado.registrarInteracao(new Interacao(autor, tipoAutor, mensagem, LocalDateTime.now(relogio)));
         return chamados.save(chamado);

@@ -80,6 +80,19 @@ class AtendenteServiceTest {
                     .isInstanceOf(ConflitoException.class);
             verify(atendentes, never()).save(any());
         }
+
+        @Test
+        @DisplayName("negativo: e-mail repetido gera conflito (409)")
+        void negativoEmail() {
+            // Arrange
+            when(atendentes.existsByMatricula("T009")).thenReturn(false);
+            when(atendentes.existsByEmailEndereco("joao@suporte.com")).thenReturn(true);
+
+            // Act + Assert
+            assertThatThrownBy(() -> servico.cadastrar("João", new Email("joao@suporte.com"), "T009", TipoChamado.MANUTENCAO))
+                    .isInstanceOf(ConflitoException.class);
+            verify(atendentes, never()).save(any());
+        }
     }
 
     @Nested

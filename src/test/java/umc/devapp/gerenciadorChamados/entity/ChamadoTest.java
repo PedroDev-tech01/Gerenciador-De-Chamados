@@ -46,6 +46,22 @@ class ChamadoTest {
     }
 
     @Test
+    @DisplayName("negativo: atendente inativo não pode assumir chamado")
+    void atendenteInativo() {
+        // Arrange
+        Chamado chamado = Fixtures.chamadoDeManutencao();
+        Atendente tecnico = Fixtures.tecnico();
+        tecnico.desativar();
+
+        // Act
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> chamado.atribuirA(tecnico, depois));
+
+        // Assert
+        assertTrue(erro.getMessage().contains("inativo"));
+        assertEquals(StatusChamado.ABERTO, chamado.getStatus());
+    }
+
+    @Test
     @DisplayName("negativo: não inicia atendimento sem atendente")
     void atendimentoExigeAtendente() {
         // Arrange
