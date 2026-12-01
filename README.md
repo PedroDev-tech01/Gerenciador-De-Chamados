@@ -3,236 +3,200 @@
 Sistema para abrir e acompanhar chamados de manutenção (hardware, software, rede e predial) e de vendas (orçamento, negociação, pós-venda e troca).
 Trabalho da disciplina de Padrões de Projeto (5B ES).
 
-## Integrantes
+Feito em Java 21 com Spring Boot 3.5, MongoDB e Spring Security.
 
-| Nome | RA | GitHub |
-|---|---|---|
-| _Integrante 1_ | _RA_ | _@usuario_ |
-| _Integrante 2_ | _RA_ | _@usuario_ |
-| _Integrante 3_ | _RA_ | _@usuario_ |
+## Sumário
 
-## Tecnologias
+1. [Como rodar](#1-como-rodar)
+2. [O sistema](#2-o-sistema)
+3. [Decorator](#3-decorator)
+4. [Outros padrões de projeto](#4-outros-padrões-de-projeto)
+5. [SOLID](#5-solid)
+6. [Calistenia de Objetos](#6-calistenia-de-objetos)
+7. [Testes automatizados](#7-testes-automatizados)
+8. [API REST](#8-api-rest)
+9. [Relacionamentos](#9-relacionamentos)
+10. [Diagramas de classes e de sequência](#10-diagramas-de-classes-e-de-sequência)
+11. [Banco NoSQL (MongoDB)](#11-banco-nosql-mongodb)
+12. [Segurança (Spring Security)](#12-segurança-spring-security)
 
-- Java 21 e Spring Boot 3.5
-- MongoDB (Spring Data MongoDB)
-- Spring Security com JWT
-- JUnit 5, Mockito e AssertJ
-- Swagger (springdoc)
-- Docker e GitHub Actions
+## 1. Como rodar
 
-## O que o sistema faz
+No IntelliJ, clone o repositório (Clone Repository na tela inicial) e rode a classe `GerenciadorChamadosApplication`. Não precisa instalar banco: o MongoDB sobe embutido junto com o sistema.
 
-- Login com usuário e senha. Existem dois perfis: ADMIN e ATENDENTE.
-- Cadastro de clientes (com validação de CPF/CNPJ, e-mail e telefone) e de atendentes.
-- Abertura de chamado com protocolo e prazo de atendimento (SLA) calculado automaticamente.
-- Atribuição do chamado a um atendente, escolhido na mão ou automaticamente (quem tem menos chamados).
-- Ações no chamado: iniciar atendimento, aguardar cliente, resolver, reabrir, fechar e cancelar.
-- Histórico de mensagens do chamado.
-- Aviso para o cliente por e-mail, WhatsApp ou SMS, conforme o que ele escolheu no cadastro.
-- Avaliação do atendimento (nota de 1 a 5), que fecha o chamado.
-- Painel com total de chamados por status e quantos estão atrasados.
+- Sistema: http://localhost:8080
+- Usuários: `admin` / `admin123` ou `atendente` / `atendente123`
+- Documentação da API (Swagger): http://localhost:8080/swagger-ui.html
 
-Também tem uma tela web simples (HTML, CSS e JavaScript) em `src/main/resources/static`.
+O sistema já sobe com clientes, atendentes e chamados de exemplo. Passo a passo completo em [COMO-RODAR.md](COMO-RODAR.md).
 
-## Como rodar
+## 2. O sistema
 
-Não precisa instalar banco: no perfil padrão o MongoDB sobe embutido junto com a aplicação.
+A entidade principal é o **Chamado**, com 18 atributos: id, protocolo, titulo, descricao, tipo, categoria, prioridade, status, cliente, atendente, localAtendimento, valorEstimado, dataAbertura, prazoAtendimento, dataAtualizacao, dataFechamento, interacoes e avaliacao.
 
-No IntelliJ:
+O que dá para fazer:
 
-1. Clone o repositório (Clone Repository na tela inicial) e aguarde o Maven baixar as dependências.
-2. Rode a classe `GerenciadorChamadosApplication`.
-3. Acesse http://localhost:8080
+- Cadastrar clientes e atendentes.
+- Abrir chamado. O sistema gera o protocolo e calcula o prazo de atendimento sozinho.
+- Atribuir um atendente, escolhido na mão ou automaticamente.
+- Executar ações no chamado: iniciar atendimento, aguardar cliente, resolver, reabrir, fechar e cancelar.
+- Trocar mensagens no histórico do chamado.
+- Avisar o cliente por e-mail, WhatsApp ou SMS.
+- Avaliar o atendimento com nota de 1 a 5, o que fecha o chamado.
 
-O passo a passo detalhado está em [COMO-RODAR.md](COMO-RODAR.md).
+A lista completa está em [docs/PROPOSTA.md](docs/PROPOSTA.md).
 
-Pelo terminal:
-
-```bash
-mvn spring-boot:run
-```
-
-Com Docker:
-
-```bash
-docker compose up --build
-```
-
-Endereços:
-
-- Tela do sistema: http://localhost:8080
-- Swagger: http://localhost:8080/swagger-ui.html
-- Health check: http://localhost:8080/actuator/health
-
-Usuários de teste:
-
-| Login | Senha | Perfil |
-|---|---|---|
-| admin | admin123 | ADMIN |
-| atendente | atendente123 | ATENDENTE |
-
-O sistema já sobe com alguns clientes, atendentes e chamados de exemplo. O arquivo [api.http](api.http) tem uma sequência de requisições para testar a API pelo IntelliJ.
-
-## Estrutura do projeto
+Estrutura do código, em `src/main/java/umc/devapp/gerenciadorChamados`:
 
 ```
-src/main/java/umc/devapp/gerenciadorChamados
-  configuration/   configurações, beans e dados de exemplo
-  controller/      controllers REST e tratamento de erros
-  dto/             records de entrada e saída da API
-  entity/          Chamado, Cliente, Atendente, Avaliacao, Interacao, ChamadoBuilder e enums
-  entity/valor/    Email, Telefone, Documento, Protocolo e Nota
-  repository/      acesso ao banco (Spring Data)
-  service/         regras de negócio
-  decorator/       cálculo do prazo de SLA
-  strategy/        escolha do atendente
-  command/         ações do chamado
-  notificacao/     envio de avisos ao cliente
-  security/        login e JWT
-  exception/       exceções de negócio
+configuration/   configurações e dados de exemplo
+controller/      endpoints da API
+dto/             records de entrada e saída
+entity/          Chamado, Cliente, Atendente, Avaliacao, Interacao, ChamadoBuilder
+repository/      acesso ao banco
+service/         regras de negócio
+decorator/       Decorator
+command/         Command e Factory
+strategy/        Strategy
+notificacao/     DIP
+security/        login e JWT
+exception/       erros de negócio
 ```
 
-O fluxo segue o MVC visto em aula: controller chama o service, que usa o repository. A API recebe e devolve DTOs, nunca as entidades.
+## 3. Decorator
 
-## Entidades e relacionamentos
-
-![Entidades](docs/imagens/1-classes-entidades.png)
-
-- Chamado e Avaliação: 1:1. O chamado guarda a sua avaliação.
-- Cliente e Chamado: 1:N. O chamado aponta para o cliente e o cliente lista os seus chamados.
-- Atendente e Chamado: 1:N.
-- Chamado e Interação: 1:N (histórico de mensagens).
-
-A entidade principal é o Chamado, com 18 atributos: id, protocolo, titulo, descricao, tipo, categoria, prioridade, status, cliente, atendente, localAtendimento, valorEstimado, dataAbertura, prazoAtendimento, dataAtualizacao, dataFechamento, interacoes e avaliacao.
-
-## Padrões de projeto
-
-### Decorator (cálculo do SLA)
-
-O prazo do chamado depende de várias regras. Cada regra virou um decorator que envolve a anterior, montados sem framework na classe `PrazoSlaFactory`:
+Pasta `decorator/`. Calcula o prazo de atendimento do chamado. Cada regra é um decorator que envolve a anterior, sem framework, montados com `new` em `PrazoSlaFactory`:
 
 ```java
 PrazoSla prazo = new PrazoPorPrioridade();      // BAIXA 72h, MEDIA 48h, ALTA 24h, CRITICA 4h
 prazo = new VendasPrioritariasDecorator(prazo); // vendas: 25% a menos
 prazo = new ClienteVipDecorator(prazo);         // cliente VIP: metade do prazo
-prazo = new FimDeSemanaDecorator(prazo);        // aberto no sábado ou domingo: soma os dias até segunda
+prazo = new FimDeSemanaDecorator(prazo);        // aberto no fim de semana: conta a partir de segunda
 return new PrazoMinimoDecorator(prazo, Duration.ofHours(2));
 ```
 
-`PrazoSla` é a interface (componente), `PrazoPorPrioridade` é o componente concreto e `PrazoSlaDecorator` é o decorator abstrato.
+| Papel no padrão | Classe |
+|---|---|
+| Componente (interface) | `PrazoSla` |
+| Componente concreto | `PrazoPorPrioridade` |
+| Decorator abstrato | `PrazoSlaDecorator` |
+| Decorators concretos | `ClienteVipDecorator`, `VendasPrioritariasDecorator`, `FimDeSemanaDecorator`, `PrazoMinimoDecorator` |
+
 Exemplo: chamado de vendas, prioridade ALTA, cliente VIP, aberto numa quarta: 24h x 0,75 / 2 = 9h.
 
-### Builder
+## 4. Outros padrões de projeto
 
-O chamado é criado com o `ChamadoBuilder`, usando interface fluente:
-
-```java
-Chamado chamado = new ChamadoBuilder()
-        .comTitulo("Impressora não liga")
-        .comDescricao("Não liga desde ontem")
-        .comTipo(TipoChamado.MANUTENCAO)
-        .comCategoria(Categoria.HARDWARE)
-        .doCliente(cliente)
-        .comPrazoAtendimento(prazo)
-        .constroi();
-```
-
-### Command e Factory
-
-Cada ação do chamado é uma classe que implementa `ICommand` (`ResolverChamadoAction`, `FecharChamadoAction`, `CancelarChamadoAction` etc.). A `AcaoChamadoFactory` cria a ação a partir do nome que vem na URL, por exemplo `POST /api/chamados/{id}/acoes/resolver`. Assim o controller não precisa de um if para cada ação.
-
-### DIP (notificações)
-
-O `NotificadorDeChamado` depende só da interface `ServicoNotificacao`. As implementações são `EmailService`, `WhatsAppService` e `SmsService`, e chegam pelo construtor. Para colocar outro canal basta criar outra implementação.
-
-### State
-
-O enum `StatusChamado` define para quais status cada um pode ir. Se tentar, por exemplo, fechar um chamado que ainda está em atendimento, a API responde 422.
-
-### Strategy
-
-`EstrategiaAtribuicao` é a interface da regra que escolhe o atendente. A implementação usada é `AtribuicaoPorMenorCarga`.
-
-Também usamos Repository (papel do DAO), DTO com records e objetos de valor (`Email`, `Telefone`, `Documento`, `Protocolo`, `Nota`).
-
-## SOLID
-
-- S: cada service cuida de uma parte (chamados, atribuição, clientes, atendentes). Cada decorator cuida de uma regra e cada command de uma ação.
-- O: regra nova de SLA, ação nova ou canal novo de aviso entram como classes novas, sem alterar as que já existem.
-- L: qualquer `PrazoSla`, decorado ou não, pode ser usado no lugar de outro.
-- I: as interfaces são pequenas (`PrazoSla` e `EstrategiaAtribuicao` têm um método só).
-- D: os services recebem abstrações pelo construtor (`PrazoSla`, `EstrategiaAtribuicao`, `ServicoNotificacao`, repositórios).
-
-## Calistenia de Objetos
-
-- Não usamos `else` no projeto, só retorno antecipado.
-- As entidades não têm setters. O estado muda só por métodos como `atribuirA`, `alterarStatus` e `desativar`.
-- Dados primitivos importantes viraram classes: `Email`, `Telefone`, `Documento` (valida os dígitos do CPF/CNPJ), `Protocolo` e `Nota`.
-- A lista de mensagens fica na classe `Interacoes` (coleção de primeira classe).
-- Nomes sem abreviação e métodos curtos.
-
-## API
-
-Todas as rotas começam com `/api` e, menos o login, precisam do cabeçalho `Authorization: Bearer <token>`.
-A lista completa, com exemplos de JSON e códigos de retorno, está em [docs/ENDPOINTS.md](docs/ENDPOINTS.md).
-
-Principais rotas:
-
-| Verbo | Rota | O que faz |
+| Padrão | Onde | Para que serve |
 |---|---|---|
-| POST | /auth/token | Login |
-| POST | /clientes | Cadastra cliente |
-| GET | /clientes/{id}/chamados | Chamados do cliente |
-| POST | /chamados | Abre chamado |
-| GET | /chamados | Lista com filtros (status, tipo, prioridade) |
-| GET | /chamados/{id} | Busca chamado (404 se não existir) |
-| POST | /chamados/{id}/atribuicao | Atribui atendente |
-| POST | /chamados/{id}/acoes/{acao} | Executa uma ação |
-| POST | /chamados/{id}/interacoes | Adiciona mensagem |
-| POST | /chamados/{id}/avaliacao | Avalia o atendimento |
+| Builder | `entity/ChamadoBuilder` | Monta o chamado: `new ChamadoBuilder().comTitulo(...).doCliente(...).constroi()` |
+| Command | `command/ICommand` e as classes `ResolverChamadoAction`, `FecharChamadoAction` etc. | Cada ação do chamado é uma classe |
+| Factory Method | `command/AcaoChamadoFactory`, `notificacao/ServicoNotificacaoFactory`, `decorator/PrazoSlaFactory` | Cria o objeto certo a partir de um nome ou canal |
+| Strategy | `strategy/EstrategiaAtribuicao` e `AtribuicaoPorMenorCarga` | Regra que escolhe o atendente com menos chamados |
+| State | `entity/StatusChamado` | Cada status define para quais pode ir |
+| Repository (DAO) | `repository/` | Acesso ao banco separado das regras |
+| DTO | `dto/` (records) | A API não expõe as entidades |
+| MVC | `controller`, `service`, `entity` | Camadas separadas |
 
-Os erros voltam no formato `application/problem+json`: 400 para dados inválidos, 401 sem login, 403 sem permissão, 404 para id inexistente, 409 para dado duplicado e 422 para regra de negócio.
+## 5. SOLID
 
-## Segurança
+| Princípio | No projeto |
+|---|---|
+| S: responsabilidade única | Cada service cuida de uma parte: `ChamadoService`, `AtribuicaoService`, `ClienteService`, `AtendenteService`. Cada decorator cuida de uma regra e cada command de uma ação. |
+| O: aberto para extensão | Regra nova de prazo, ação nova ou canal novo de aviso entram como classes novas, sem mexer nas existentes. |
+| L: substituição de Liskov | Qualquer `PrazoSla`, decorado ou não, pode ser usado no lugar de outro. |
+| I: interfaces pequenas | `PrazoSla`, `EstrategiaAtribuicao` e `ServicoNotificacao` têm poucos métodos. |
+| D: inversão de dependência | `NotificadorDeChamado` depende da interface `ServicoNotificacao`, não de `EmailService`, `WhatsAppService` ou `SmsService`. Tudo chega pelo construtor. |
 
-O login devolve um token JWT que vale 8 horas. As senhas são salvas com BCrypt. Só o ADMIN pode cadastrar atendentes e desativar registros. O autor das mensagens do chamado é pego do token, e não do corpo da requisição.
+## 6. Calistenia de Objetos
 
-Em produção, as senhas e o segredo do JWT devem ser trocados pelas variáveis de ambiente (ver `.env.example`).
+- Sem `else` no projeto, só retorno antecipado.
+- Entidades sem setters: o estado muda por métodos como `atribuirA`, `alterarStatus` e `avaliar`.
+- Dados importantes viraram classes: `Email`, `Telefone`, `Documento` (valida CPF e CNPJ), `Protocolo` e `Nota`, em `entity/valor/`.
+- Coleção de primeira classe: o histórico fica em `Interacoes`.
+- Nomes completos, sem abreviação, e métodos curtos.
 
-## Testes
+## 7. Testes automatizados
 
-```bash
-mvn test
-```
+São 115 testes em `src/test/java`, com JUnit 5, Mockito e AssertJ. Para rodar: botão direito em `src/test/java` e depois Run 'All Tests'.
 
-Os testes seguem o padrão AAA (Arrange, Act, Assert). Para cada método dos services tem um teste de sucesso e um de erro. Também tem testes das entidades e dos padrões, testes do repository com banco embutido (perfil `test`, em `src/test/resources/application-test.properties`) e testes dos controllers com MockMvc.
+- Padrão AAA em todos: `// Arrange`, `// Act`, `// Assert`.
+- Services: um teste de sucesso e um de erro para cada método (`service/`).
+- Repository: testes com banco embutido e o perfil `src/test/resources/application-test.properties` (`repository/`).
+- Entidades e padrões: Builder, Decorator, Command, State, Strategy e DIP.
+- Controllers: códigos HTTP 201, 400, 401, 403, 404 e 422.
 
-A cobertura sai em `target/site/jacoco/index.html`. O GitHub Actions roda os testes a cada push.
+O GitHub Actions roda os testes a cada envio para o repositório.
 
-## Diagramas
+## 8. API REST
 
-Os diagramas foram feitos no draw.io e estão no arquivo [docs/diagramas.drawio](docs/diagramas.drawio), um por aba. Para abrir, use https://app.diagrams.net. As imagens ficam em [docs/imagens](docs/imagens).
+Todos os endpoints, com URL, verbo HTTP e retorno (código e JSON), estão em [docs/ENDPOINTS.md](docs/ENDPOINTS.md).
 
-Diagramas de classes:
+| Verbo | URL | O que faz |
+|---|---|---|
+| POST | /api/auth/token | Login |
+| POST | /api/clientes | Cadastra cliente |
+| GET | /api/clientes/{id}/chamados | Chamados do cliente |
+| POST | /api/chamados | Abre chamado |
+| GET | /api/chamados | Lista chamados com filtros |
+| GET | /api/chamados/{id} | Busca chamado (404 se não existir) |
+| POST | /api/chamados/{id}/atribuicao | Atribui atendente |
+| POST | /api/chamados/{id}/acoes/{acao} | Executa uma ação |
+| POST | /api/chamados/{id}/avaliacao | Avalia o atendimento |
 
-![Camadas](docs/imagens/2-classes-camadas.png)
+Códigos usados: 200, 201 (com cabeçalho `Location`), 204, 400, 401, 403, 404, 409 e 422. Os erros vêm no formato padrão `application/problem+json`.
 
-![Padrões](docs/imagens/3-classes-padroes.png)
+## 9. Relacionamentos
 
-Diagramas de sequência:
+| Tipo | Relacionamento | No código |
+|---|---|---|
+| 1:1 | Chamado e Avaliação | o chamado tem o atributo `avaliacao` |
+| 1:N | Cliente e Chamado | o chamado tem o atributo `cliente`, e o cliente tem `listarChamados()` |
+| 1:N | Atendente e Chamado | o chamado tem o atributo `atendente` |
+| 1:N | Chamado e Interação | o histórico fica em `interacoes` |
 
-![Abrir chamado](docs/imagens/4-sequencia-abrir-chamado.png)
+## 10. Diagramas de classes e de sequência
 
-![Atribuir atendente](docs/imagens/5-sequencia-atribuicao.png)
+Todos foram feitos no draw.io e ficam na pasta [docs/diagramas](docs/diagramas).
 
-![Executar ação](docs/imagens/6-sequencia-acao.png)
+- Arquivo com todos, um por aba: [diagramas.drawio](docs/diagramas/diagramas.drawio). [Abrir direto no draw.io](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FPedroDev-tech01%2FGerenciador-De-Chamados%2Fmain%2Fdocs%2Fdiagramas%2Fdiagramas.drawio)
+- Cada imagem abaixo também pode ser aberta e editada no draw.io (arquivos `.drawio.png`).
 
-![Avaliar chamado](docs/imagens/7-sequencia-avaliacao.png)
+Os de sequência seguem o modelo "Cadastrar Produto" visto em aula: ator, tela (boundary), controle (control), entidade e tela de resultado, com as mensagens numeradas 1, 1.1, 1.1.1.
 
-![Login](docs/imagens/8-sequencia-login.png)
+### Classes: entidades e relacionamentos
+![Entidades](docs/diagramas/1-classes-entidades.drawio.png)
 
-Estados do chamado:
+### Classes: camadas e DTOs
+![Camadas](docs/diagramas/2-classes-camadas.drawio.png)
 
-![Estados](docs/imagens/9-estados-chamado.png)
+### Classes: padrões de projeto
+![Padrões](docs/diagramas/3-classes-padroes.drawio.png)
 
-A proposta de funcionalidades está em [docs/PROPOSTA.md](docs/PROPOSTA.md).
+### Sequência: abrir chamado
+![Abrir chamado](docs/diagramas/4-sequencia-abrir-chamado.drawio.png)
+
+### Sequência: atribuir atendente
+![Atribuir atendente](docs/diagramas/5-sequencia-atribuir-atendente.drawio.png)
+
+### Sequência: executar ação
+![Executar ação](docs/diagramas/6-sequencia-executar-acao.drawio.png)
+
+### Sequência: avaliar chamado
+![Avaliar chamado](docs/diagramas/7-sequencia-avaliar-chamado.drawio.png)
+
+### Sequência: login
+![Login](docs/diagramas/8-sequencia-login.drawio.png)
+
+### Estados do chamado
+![Estados](docs/diagramas/9-estados-do-chamado.drawio.png)
+
+## 11. Banco NoSQL (MongoDB)
+
+Os dados ficam no MongoDB, com Spring Data MongoDB. Os chamados são documentos, e o histórico de mensagens e a avaliação ficam dentro do próprio chamado. Ao rodar pela IDE, o MongoDB sobe embutido, sem instalar nada.
+
+## 12. Segurança (Spring Security)
+
+- O login devolve um token JWT que vale 8 horas.
+- As senhas são salvas com BCrypt.
+- Há dois perfis: ADMIN e ATENDENTE. Só o ADMIN cadastra atendentes e desativa registros; o ATENDENTE recebe 403.
+- Toda a API, menos o login, exige o token.
