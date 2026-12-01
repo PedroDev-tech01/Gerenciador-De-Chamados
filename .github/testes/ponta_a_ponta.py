@@ -21,10 +21,10 @@ def chamar(metodo, caminho, corpo=None, token=None):
     pedido = urllib.request.Request(BASE + caminho, data=dados, headers=cabecalhos, method=metodo)
     try:
         with urllib.request.urlopen(pedido) as resposta:
-            texto = resposta.read().decode()
+            texto = resposta.read().decode(errors="ignore")
             return resposta.status, (json.loads(texto) if texto.startswith(("{", "[")) else texto), resposta.headers
     except urllib.error.HTTPError as erro:
-        texto = erro.read().decode()
+        texto = erro.read().decode(errors="ignore")
         return erro.code, (json.loads(texto) if texto.startswith(("{", "[")) else texto), erro.headers
 
 
