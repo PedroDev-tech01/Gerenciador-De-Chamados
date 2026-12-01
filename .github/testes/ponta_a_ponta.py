@@ -238,13 +238,18 @@ def testar_tela(chrome):
 
 
 if __name__ == "__main__":
-    testar_api()
-    if len(sys.argv) > 1:
-        testar_tela(sys.argv[1])
+    try:
+        testar_api()
+        if len(sys.argv) > 1:
+            testar_tela(sys.argv[1])
+    except Exception as erro:
+        falhas.append(f"o teste parou no meio: {type(erro).__name__}: {erro}")
     print()
     if falhas:
         print(f"{len(falhas)} FALHA(S):")
         for falha in falhas:
             print(" -", falha)
+        resumo = "%0A".join(f.replace("%", "%25").replace("\n", " ") for f in falhas)
+        print(f"::error title={len(falhas)} falha(s) no teste ponta a ponta::{resumo}"[:6000])
         sys.exit(1)
     print("TUDO OK")
