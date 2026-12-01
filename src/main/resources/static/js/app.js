@@ -35,8 +35,8 @@ const STATUS_FINAIS = ['FECHADO', 'CANCELADO'];
 const STATUS_ATIVOS = ['ABERTO', 'EM_ATENDIMENTO', 'AGUARDANDO_CLIENTE'];
 
 const CORES_STATUS = {
-    ABERTO: '#2563eb', EM_ATENDIMENTO: '#d97706', AGUARDANDO_CLIENTE: '#7c3aed',
-    RESOLVIDO: '#16a34a', FECHADO: '#6b7280', CANCELADO: '#dc2626'
+    ABERTO: '#2b5d8a', EM_ATENDIMENTO: '#c99f00', AGUARDANDO_CLIENTE: '#6a4c93',
+    RESOLVIDO: '#2f7d4f', FECHADO: '#9aa5ab', CANCELADO: '#c8361e'
 };
 
 // ===================== Estado da tela =====================
@@ -68,6 +68,34 @@ function dataHora(iso) {
 function dinheiro(valor) {
     if (valor === null || valor === undefined) return '-';
     return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function duracao(ms) {
+    const minutos = Math.round(Math.abs(ms) / 60000);
+    const dias = Math.floor(minutos / 1440);
+    const horas = Math.floor((minutos % 1440) / 60);
+    if (dias > 0) return `${dias}d ${horas}h`;
+    if (horas > 0) return `${horas}h ${minutos % 60}min`;
+    return `${minutos}min`;
+}
+
+// Barra de prazo: quanto do SLA já passou desde a abertura do chamado
+function barraDePrazo(c) {
+    const data = `<div class="prazo__data">${dataHora(c.prazoAtendimento)}</div>`;
+    if (!STATUS_ATIVOS.includes(c.status)) {
+        return `<div class="prazo prazo--concluido"><div class="prazo__texto">Concluído</div>${data}</div>`;
+    }
+    const inicio = new Date(c.dataAbertura).getTime();
+    const fim = new Date(c.prazoAtendimento).getTime();
+    const agora = Date.now();
+    const usado = Math.min(1, Math.max(0, (agora - inicio) / Math.max(1, fim - inicio)));
+    const restante = fim - agora;
+    const situacao = restante <= 0 ? 'prazo--atrasado' : usado > 0.75 ? 'prazo--alerta' : '';
+    const texto = restante <= 0 ? `Atrasado há ${duracao(restante)}` : `Faltam ${duracao(restante)}`;
+    return `<div class="prazo ${situacao}">
+        <div class="prazo__texto">${texto}</div>
+        <div class="prazo__barra"><span style="width:${Math.round(usado * 100)}%"></span></div>
+        ${data}</div>`;
 }
 
 function etiqueta(texto, classe = '') {
@@ -255,12 +283,12 @@ async function carregarPainel() {
     ]);
 
     const cartoes = [
-        { rotulo: 'Total de chamados', numero: indicadores.total, cor: '#0f172a', status: '' },
+        { rotulo: 'Total de chamados', numero: indicadores.total, cor: '#1f2a30', status: '' },
         ...STATUS_ATIVOS.concat('RESOLVIDO').map(status => ({
             rotulo: ROTULOS.status[status], numero: indicadores.porStatus[status] ?? 0,
             cor: CORES_STATUS[status], status
         })),
-        { rotulo: 'Atrasados', numero: indicadores.atrasados, cor: '#dc2626', status: '' }
+        { rotulo: 'Atrasados', numero: indicadores.atrasados, cor: '#c8361e', status: '' }
     ];
     $('#indicadores').innerHTML = cartoes.map(c => `
         <div class="indicador" style="--cor:${c.cor}" data-status="${c.status}">
@@ -304,8 +332,8 @@ function tabelaChamados(chamados, textoVazio) {
             <td>${esc(c.clienteNome)}</td>
             <td>${esc(atendenteDoChamado(c))}</td>
             <td>${etiquetaPrioridade(c.prioridade)}</td>
-            <td>${etiquetaStatus(c.status)} ${c.atrasado ? etiqueta('Atrasado', 'atrasado') : ''}</td>
-            <td>${dataHora(c.prazoAtendimento)}</td>
+            <td>${etiquetaStatus(c.status)}</td>
+            <td>${barraDePrazo(c)}</td>
         </tr>`).join('');
     return `<table class="tabela">
         <thead><tr><th>Chamado</th><th>Tipo</th><th>Cliente</th><th>Atendente</th><th>Prioridade</th><th>Status</th><th>Prazo</th></tr></thead>
@@ -430,7 +458,7 @@ function htmlDetalhe(c, interacoes, avaliacao) {
             <h3>Avaliação do cliente</h3>
             <div class="estrelas">${'★'.repeat(avaliacao.nota)}${'☆'.repeat(5 - avaliacao.nota)}</div>
             <p>${esc(avaliacao.comentario || 'Sem comentário.')}</p>
-            <small class="sutil">${avaliacao.problemaResolvido ? 'Problema resolvido' : 'Problema não resolvido'} · ${dataHora(avaliacao.dataAvaliacao)}</small>
+            <small class="sutil">${avaliacao.problemaResolvido ? 'Problema resolvido' : 'Problema não resolvido'}, em ${dataHora(avaliacao.dataAvaliacao)}</small>
         </div>` : '';
 
     const blocoMensagem = finalizado ? '' : `
@@ -451,7 +479,7 @@ function htmlDetalhe(c, interacoes, avaliacao) {
             <div class="dado"><small>Cliente</small>${esc(c.clienteNome)} ${cliente?.vip ? etiqueta('VIP', 'vip') : ''}</div>
             <div class="dado"><small>Atendente</small>${esc(atendenteDoChamado(c))}</div>
             <div class="dado"><small>Aberto em</small>${dataHora(c.dataAbertura)}</div>
-            <div class="dado"><small>Prazo (SLA)</small>${dataHora(c.prazoAtendimento)}</div>
+            <div class="dado"><small>Prazo (SLA)</small>${barraDePrazo(c)}</div>
             ${c.localAtendimento ? `<div class="dado"><small>Local</small>${esc(c.localAtendimento)}</div>` : ''}
             ${c.valorEstimado !== null ? `<div class="dado"><small>Valor estimado</small>${dinheiro(c.valorEstimado)}</div>` : ''}
             ${c.dataFechamento ? `<div class="dado"><small>Finalizado em</small>${dataHora(c.dataFechamento)}</div>` : ''}
@@ -466,7 +494,7 @@ function htmlDetalhe(c, interacoes, avaliacao) {
             <ul class="historico">
                 ${interacoes.map(i => `
                     <li class="mensagem mensagem--${i.tipoAutor}">
-                        <div class="mensagem__autor">${esc(ROTULOS.tipoAutor[i.tipoAutor])} · ${esc(i.autor)} · ${dataHora(i.dataHora)}</div>
+                        <div class="mensagem__autor">${i.tipoAutor === 'SISTEMA' ? dataHora(i.dataHora) : `${esc(i.autor)}, ${esc(ROTULOS.tipoAutor[i.tipoAutor]).toLowerCase()}, em ${dataHora(i.dataHora)}`}</div>
                         ${esc(i.mensagem)}
                     </li>`).join('')}
             </ul>

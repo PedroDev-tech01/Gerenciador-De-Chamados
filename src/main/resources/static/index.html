@@ -11,21 +11,33 @@
 
 <!-- ============ TELA DE LOGIN ============ -->
 <section id="tela-login" class="login">
+    <div class="login__apresentacao">
+        <div class="marca"><span class="marca__icone">C</span> Central de Chamados</div>
+        <div>
+            <h1 class="login__titulo">Manutenção<br>e vendas<br>no prazo.</h1>
+            <p class="login__texto">Abra, atribua e acompanhe cada chamado até o cliente avaliar o atendimento.</p>
+        </div>
+        <ul class="login__lista">
+            <li><b>4h</b>prazo de um chamado crítico</li>
+            <li><b>1 a 5</b>nota do cliente no fim</li>
+        </ul>
+    </div>
+    <div class="login__lado">
     <form id="form-login" class="login__cartao">
-        <div class="marca marca--grande"><span class="marca__icone">⚙</span> Central de Chamados</div>
-        <p class="login__subtitulo">Manutenção e Vendas</p>
+        <h2>Entrar</h2>
         <label>Usuário<input name="login" value="admin" autocomplete="username" required></label>
         <label>Senha<input name="senha" type="password" value="admin123" autocomplete="current-password" required></label>
         <button class="botao botao--primario botao--largo" type="submit">Entrar</button>
-        <p class="login__dica">Usuários de teste: <b>admin / admin123</b> ou <b>atendente / atendente123</b></p>
+        <p class="login__dica">Usuários de teste: <b>admin</b> (senha admin123) ou <b>atendente</b> (senha atendente123).</p>
         <p id="erro-login" class="erro" hidden></p>
     </form>
+    </div>
 </section>
 
 <!-- ============ SISTEMA ============ -->
 <div id="tela-app" class="app" hidden>
     <aside class="menu">
-        <div class="marca"><span class="marca__icone">⚙</span> Chamados</div>
+        <div class="marca"><span class="marca__icone">C</span> Chamados</div>
         <nav>
             <button class="menu__item ativo" data-tela="painel">Painel</button>
             <button class="menu__item" data-tela="chamados">Chamados</button>
@@ -44,7 +56,7 @@
         <section id="painel" class="tela">
             <header class="cabecalho">
                 <div><h1>Painel</h1><p class="sutil">Visão geral dos atendimentos</p></div>
-                <button class="botao botao--primario" data-acao="novo-chamado">+ Novo chamado</button>
+                <button class="botao botao--primario" data-acao="novo-chamado">Novo chamado</button>
             </header>
             <div id="indicadores" class="indicadores"></div>
             <h2>Chamados que precisam de atenção</h2>
@@ -55,7 +67,7 @@
         <section id="chamados" class="tela" hidden>
             <header class="cabecalho">
                 <div><h1>Chamados</h1><p class="sutil">Todos os chamados de manutenção e vendas</p></div>
-                <button class="botao botao--primario" data-acao="novo-chamado">+ Novo chamado</button>
+                <button class="botao botao--primario" data-acao="novo-chamado">Novo chamado</button>
             </header>
             <div class="filtros">
                 <select id="filtro-status"><option value="">Todos os status</option></select>
@@ -69,7 +81,7 @@
         <section id="clientes" class="tela" hidden>
             <header class="cabecalho">
                 <div><h1>Clientes</h1><p class="sutil">Quem abre os chamados</p></div>
-                <button class="botao botao--primario" data-acao="novo-cliente">+ Novo cliente</button>
+                <button class="botao botao--primario" data-acao="novo-cliente">Novo cliente</button>
             </header>
             <div id="lista-clientes"></div>
         </section>
@@ -78,7 +90,7 @@
         <section id="atendentes" class="tela" hidden>
             <header class="cabecalho">
                 <div><h1>Atendentes</h1><p class="sutil">Técnicos de manutenção e vendedores</p></div>
-                <button class="botao botao--primario so-admin" data-acao="novo-atendente">+ Novo atendente</button>
+                <button class="botao botao--primario so-admin" data-acao="novo-atendente">Novo atendente</button>
             </header>
             <div id="lista-atendentes"></div>
         </section>

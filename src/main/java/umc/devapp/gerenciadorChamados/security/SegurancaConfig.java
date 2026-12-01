@@ -53,7 +53,7 @@ public class SegurancaConfig {
     private static final String[] ROTAS_PUBLICAS = {
             "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health/**",
             // Tela do sistema (site): os arquivos são públicos, os DADOS continuam protegidos pelo token
-            "/", "/index.html", "/css/**", "/js/**", "/favicon.svg", "/error"
+            "/", "/index.html", "/css/**", "/js/**", "/fonts/**", "/favicon.svg", "/error"
     };
 
     @Bean
