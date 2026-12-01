@@ -2,14 +2,7 @@
 
 > Funcionalidades propostas pelo grupo para aprovação do professor.
 
-**Disciplina:** M2, 5B ES, Padrões de Projeto
-**Grupo:** _(até 3 integrantes)_
-
-| Nome | RA |
-|---|---|
-| _Integrante 1_ | _RA_ |
-| _Integrante 2_ | _RA_ |
-| _Integrante 3_ | _RA_ |
+**Disciplina:** Padrões de Projeto, 5B ES
 
 ## 1. Tema
 
