@@ -70,6 +70,12 @@ jobs:
           echo "== indicadores (dados de demonstração) =="
           curl -sf http://localhost:8080/api/chamados/indicadores -H "$AUTH" | tee indicadores.json
           python3 -c "import json; d=json.load(open('indicadores.json')); assert d['total']==5, d; assert d['porStatus']['FECHADO']==1, d"
+          echo; echo "== listas usadas pela tela =="
+          for URL in "/api/chamados?size=100&sort=prazoAtendimento,asc" "/api/chamados?status=ABERTO" "/api/clientes?size=100&sort=nome" "/api/atendentes?size=100&sort=nome"; do
+            echo "$URL"; curl -sf "http://localhost:8080$URL" -H "$AUTH" > /dev/null
+          done
+          CLI=$(curl -sf "http://localhost:8080/api/clientes?size=1" -H "$AUTH" | python3 -c "import sys,json; print(json.load(sys.stdin)['conteudo'][0]['id'])")
+          curl -sf "http://localhost:8080/api/clientes/$CLI/chamados" -H "$AUTH" > /dev/null
           echo; echo "== abrir chamado =="
           CLIENTE=$(curl -sf "http://localhost:8080/api/clientes?size=1" -H "$AUTH" | python3 -c "import sys,json; print(json.load(sys.stdin)['conteudo'][0]['id'])")
           CODIGO=$(curl -s -o novo.json -w '%{http_code}' -X POST http://localhost:8080/api/chamados -H "$AUTH" -H 'Content-Type: application/json' \
@@ -93,4 +99,11 @@ jobs:
 
       - name: Log do sistema (em caso de falha)
         if: failure()
-        run: cat app.log
+        run: |
+          cat app.log
+          python3 - <<'PY'
+          linhas = open("app.log", encoding="utf-8", errors="replace").read().splitlines()
+          trechos = [i for i, l in enumerate(linhas) if "ERROR" in l or "Caused by" in l]
+          texto = "\n".join(linhas[i] for j in trechos[:3] for i in range(j, min(j + 25, len(linhas))))
+          print("::error title=Erro no sistema::" + texto.replace("%", "%25").replace("\n", "%0A")[:6000])
+          PY
