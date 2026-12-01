@@ -80,7 +80,7 @@
     <profiles>
         <!--
             Perfil "local" (padrão): sobe um MongoDB embutido automaticamente.
-            É o que permite rodar o sistema direto no VS Code, sem instalar nada além do Java.
+            É o que permite rodar o sistema direto na IDE, sem instalar nada além do Java.
         -->
         <profile>
             <id>local</id>

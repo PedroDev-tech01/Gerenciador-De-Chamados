@@ -1,7 +1,7 @@
 # Diagramas
 
 Os diagramas foram feitos no draw.io e estão todos no arquivo [diagramas.drawio](diagramas.drawio), um em cada aba.
-Para abrir, entre em https://app.diagrams.net e escolha "Abrir diagrama existente", ou use a extensão Draw.io Integration no VS Code.
+Para abrir, entre em https://app.diagrams.net e escolha "Abrir diagrama existente".
 As imagens de cada aba estão na pasta [imagens](imagens).
 
 Abas do arquivo:

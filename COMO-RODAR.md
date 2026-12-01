@@ -1,43 +1,43 @@
-# ▶ Como rodar o sistema no VS Code
+# Como rodar o sistema no IntelliJ
 
-Não precisa de Docker e não precisa instalar banco de dados. O MongoDB sobe sozinho.
+Precisa só do IntelliJ IDEA e do Java 21. Não precisa instalar banco de dados: o MongoDB sobe embutido junto com o sistema.
 
-## 1. Abrir o projeto
-Dê **dois cliques no arquivo `gerenciador-chamados.code-workspace`**. O VS Code abre com o projeto.
+## 1. Baixar o projeto
 
-Se o VS Code perguntar *"Do you trust the authors?"*, clique em **Yes, I trust the authors**.
+Na tela inicial do IntelliJ, clique em **Clone Repository**, cole o endereço abaixo e clique em **Clone**:
 
-## 2. Instalar as extensões (só na primeira vez)
-No canto de baixo aparece o aviso *"Do you want to install the recommended extensions?"*. Clique em **Install**.
+```
+https://github.com/PedroDev-tech01/Gerenciador-De-Chamados.git
+```
 
-A principal é o **Extension Pack for Java**. Se o VS Code disser que não encontrou o Java (JDK), clique no botão que ele oferece para **instalar o JDK 21**.
+Se ele perguntar se você confia no projeto, clique em **Trust Project**. Na primeira vez ele baixa as bibliotecas do Maven, o que leva alguns minutos.
 
-Espere 1 a 2 minutos enquanto ele carrega o projeto. Aparece "Java: Ready" na barra de baixo.
+## 2. Configurar o Java (só se ele pedir)
+
+Se aparecer o aviso de que o JDK não está configurado, vá em **File > Project Structure > Project**, em **SDK** escolha **Download JDK**, versão **21**, e confirme.
 
 ## 3. Rodar
-1. Clique no ícone de **▶ com o inseto** na barra da esquerda (*Run and Debug*).
-2. No topo, escolha **"Rodar o sistema"** e clique no **▶ verde**.
-3. Espere aparecer `Started GerenciadorChamadosApplication` no terminal.
-   Na primeira vez demora mais, porque ele baixa as bibliotecas e o MongoDB.
 
-## 4. Usar
-Abra no navegador: **http://localhost:8080**
+Abra `src/main/java/umc/devapp/gerenciadorChamados/GerenciadorChamadosApplication.java` e clique no triângulo verde ao lado de `public class`, depois em **Run**.
 
-| Usuário | Senha | Perfil |
-|---|---|---|
-| `admin` | `admin123` | Administrador (pode tudo) |
-| `atendente` | `atendente123` | Atendente |
+Quando aparecer `Started GerenciadorChamadosApplication` no painel de baixo, abra no navegador:
 
-O sistema já vem com **clientes, atendentes e chamados de exemplo**.
+- Sistema: http://localhost:8080
+- Swagger: http://localhost:8080/swagger-ui.html
 
-A documentação técnica da API (Swagger) fica em **http://localhost:8080/swagger-ui.html**.
+Usuários: **admin / admin123** ou **atendente / atendente123**. O sistema já sobe com dados de exemplo.
 
-## 5. Rodar os testes
-Clique no ícone do **frasco** (*Testing*) na barra da esquerda e depois em **▶ Run Tests**.
+Na primeira execução ele baixa o MongoDB embutido, então precisa de internet e demora um pouco mais.
 
-## Para parar
-Clique no **quadrado vermelho ⏹** que aparece no topo do VS Code.
+## 4. Rodar os testes
 
----
+Clique com o botão direito na pasta `src/test/java` e escolha **Run 'All Tests'**.
 
-**Deu erro?** Copie a mensagem vermelha do terminal (ou tire um print) e peça ajuda a um colega do grupo.
+## 5. Parar
+
+Clique no quadrado vermelho no topo do IntelliJ.
+
+## Problemas comuns
+
+- **Porta 8080 em uso**: já tem outra cópia do sistema rodando. Pare a outra antes.
+- **Erro de JDK**: confira se o projeto está usando o Java 21 (passo 2).

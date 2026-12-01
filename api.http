@@ -1,5 +1,5 @@
 ### Roteiro de demonstração da API
-### Funciona com a extensão "REST Client" do VS Code ou direto no IntelliJ.
+### Pode ser executado direto no IntelliJ.
 ### Execute na ordem; os ids são capturados das respostas anteriores.
 
 @base = http://localhost:8080/api

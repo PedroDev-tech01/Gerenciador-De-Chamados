@@ -38,10 +38,10 @@ Também tem uma tela web simples (HTML, CSS e JavaScript) em `src/main/resources
 
 Não precisa instalar banco: no perfil padrão o MongoDB sobe embutido junto com a aplicação.
 
-No VS Code:
+No IntelliJ:
 
-1. Abra o arquivo `gerenciador-chamados.code-workspace` e instale as extensões recomendadas.
-2. Vá em Run and Debug e escolha "Rodar o sistema".
+1. Clone o repositório (Clone Repository na tela inicial) e aguarde o Maven baixar as dependências.
+2. Rode a classe `GerenciadorChamadosApplication`.
 3. Acesse http://localhost:8080
 
 O passo a passo detalhado está em [COMO-RODAR.md](COMO-RODAR.md).
@@ -71,7 +71,7 @@ Usuários de teste:
 | admin | admin123 | ADMIN |
 | atendente | atendente123 | ATENDENTE |
 
-O sistema já sobe com alguns clientes, atendentes e chamados de exemplo. O arquivo [api.http](api.http) tem uma sequência de requisições para testar a API pelo VS Code (extensão REST Client).
+O sistema já sobe com alguns clientes, atendentes e chamados de exemplo. O arquivo [api.http](api.http) tem uma sequência de requisições para testar a API pelo IntelliJ.
 
 ## Estrutura do projeto
 
@@ -211,7 +211,7 @@ A cobertura sai em `target/site/jacoco/index.html`. O GitHub Actions roda os tes
 
 ## Diagramas
 
-Os diagramas foram feitos no draw.io e estão no arquivo [docs/diagramas.drawio](docs/diagramas.drawio), um por aba. Para abrir, use https://app.diagrams.net ou a extensão do draw.io no VS Code. As imagens ficam em [docs/imagens](docs/imagens).
+Os diagramas foram feitos no draw.io e estão no arquivo [docs/diagramas.drawio](docs/diagramas.drawio), um por aba. Para abrir, use https://app.diagrams.net. As imagens ficam em [docs/imagens](docs/imagens).
 
 Diagramas de classes:
 

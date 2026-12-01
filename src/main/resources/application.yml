@@ -3,7 +3,7 @@ spring:
     name: gerenciador-chamados
   data:
     mongodb:
-      # Rodando pelo VS Code: o MongoDB embutido sobe sozinho (perfil Maven "local").
+      # Rodando pela IDE: o MongoDB embutido sobe sozinho (perfil Maven "local").
       # Docker / produção: defina SPRING_DATA_MONGODB_URI (ex.: mongodb://mongo:27017/chamados).
       database: chamados
       auto-index-creation: true

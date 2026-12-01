@@ -32,7 +32,7 @@ jobs:
         run: docker build -t gerenciador-chamados .
 
   sistema-rodando:
-    # Liga o sistema de verdade (como no VS Code, com o MongoDB embutido) e testa a API ponta a ponta.
+    # Liga o sistema de verdade (com o MongoDB embutido) e testa a API ponta a ponta.
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
