@@ -182,32 +182,28 @@ Todos foram feitos no draw.io e ficam na pasta [docs/diagramas](docs/diagramas).
 
 Os de sequência seguem o modelo "Cadastrar Produto" visto em aula: ator, tela (boundary), controle (control), entidade e tela de resultado, com as mensagens numeradas 1, 1.1, 1.1.1.
 
-### Classes: entidades e relacionamentos
-![Entidades](docs/diagramas/1-classes-entidades.drawio.png)
+### Classes
+Um diagrama só, em três blocos: camadas (Controller, Service, Repository e DTOs), entidades com os relacionamentos, e padrões de projeto.
 
-### Classes: camadas e DTOs
-![Camadas](docs/diagramas/2-classes-camadas.drawio.png)
-
-### Classes: padrões de projeto
-![Padrões](docs/diagramas/3-classes-padroes.drawio.png)
+![Classes](docs/diagramas/1-classes.drawio.png)
 
 ### Sequência: abrir chamado
-![Abrir chamado](docs/diagramas/4-sequencia-abrir-chamado.drawio.png)
+![Abrir chamado](docs/diagramas/2-sequencia-abrir-chamado.drawio.png)
 
 ### Sequência: atribuir atendente
-![Atribuir atendente](docs/diagramas/5-sequencia-atribuir-atendente.drawio.png)
+![Atribuir atendente](docs/diagramas/3-sequencia-atribuir-atendente.drawio.png)
 
 ### Sequência: executar ação
-![Executar ação](docs/diagramas/6-sequencia-executar-acao.drawio.png)
+![Executar ação](docs/diagramas/4-sequencia-executar-acao.drawio.png)
 
 ### Sequência: avaliar chamado
-![Avaliar chamado](docs/diagramas/7-sequencia-avaliar-chamado.drawio.png)
+![Avaliar chamado](docs/diagramas/5-sequencia-avaliar-chamado.drawio.png)
 
 ### Sequência: login
-![Login](docs/diagramas/8-sequencia-login.drawio.png)
+![Login](docs/diagramas/6-sequencia-login.drawio.png)
 
 ### Estados do chamado
-![Estados](docs/diagramas/9-estados-do-chamado.drawio.png)
+![Estados](docs/diagramas/7-estados-do-chamado.drawio.png)
 
 ## 11. Banco NoSQL (MongoDB)
 
