@@ -70,6 +70,7 @@ public class SegurancaConfig {
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(servidor -> servidor
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(conversorDePerfis())))
+                .headers(cabecalhos -> cabecalhos.frameOptions(quadro -> quadro.sameOrigin()))
                 .build();
     }
 

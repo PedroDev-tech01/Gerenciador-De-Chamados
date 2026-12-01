@@ -271,6 +271,25 @@ async function carregarCadastros() {
     estado.atendentes = atendentes.conteudo;
 }
 
+// ===================== Documentação da API (Swagger) =====================
+
+// O Swagger abre dentro da tela e já recebe o token de quem está logado.
+async function carregarApi() {
+    const quadro = $('#quadro-api');
+    if (!quadro.getAttribute('src')) quadro.setAttribute('src', '/swagger-ui.html');
+    let tentativas = 0;
+    const entregarToken = setInterval(() => {
+        const swagger = quadro.contentWindow?.ui;
+        tentativas += 1;
+        if (swagger?.authActions) {
+            swagger.authActions.authorize({
+                bearer: { name: 'bearer', schema: { type: 'http', scheme: 'bearer' }, value: estado.token }
+            });
+        }
+        if (swagger?.authActions || tentativas > 40) clearInterval(entregarToken);
+    }, 250);
+}
+
 // ===================== Navegação =====================
 
 $$('.menu__item').forEach(botao => botao.addEventListener('click', () => mostrarTela(botao.dataset.tela)));
@@ -279,7 +298,7 @@ function mostrarTela(nome) {
     estado.telaAtual = nome;
     $$('.tela').forEach(tela => { tela.hidden = tela.id !== nome; });
     $$('.menu__item').forEach(item => item.classList.toggle('ativo', item.dataset.tela === nome));
-    const carregar = { painel: carregarPainel, chamados: carregarChamados, clientes: carregarClientes, atendentes: carregarAtendentes };
+    const carregar = { painel: carregarPainel, chamados: carregarChamados, clientes: carregarClientes, atendentes: carregarAtendentes, api: carregarApi };
     carregar[nome]().catch(falha => avisar(falha.message, true));
 }
 

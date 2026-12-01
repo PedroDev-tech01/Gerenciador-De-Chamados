@@ -226,6 +226,12 @@ def testar_tela(chrome):
         pagina.wait_for_selector("#lista-atendentes tbody tr")
         verdade("tela: lista de atendentes", pagina.locator("#lista-atendentes tbody tr").count() >= 7)
 
+        pagina.click("[data-tela=api]")
+        pagina.frame_locator("#quadro-api").locator(".swagger-ui .opblock").first.wait_for()
+        pagina.wait_for_function("() => { const ui = document.querySelector('#quadro-api').contentWindow.ui;"
+                                 " return ui && ui.authSelectors.authorized() && ui.authSelectors.authorized().size > 0; }")
+        verdade("tela: aba API mostra o Swagger já logado", True)
+
         pagina.click(".menu .tema button[data-tema=claro]")
         verdade("tela: troca para o tema claro", pagina.evaluate("document.documentElement.dataset.tema") == "claro")
         pagina.click("#botao-sair")

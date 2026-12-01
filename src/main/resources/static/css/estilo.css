@@ -208,8 +208,6 @@ textarea { resize: vertical; min-height: 80px; }
     font-variant-numeric: tabular-nums;
 }
 .menu__rodape { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
-.menu__link { color: var(--sutil); font-size: 13px; }
-.menu__link:hover { color: var(--vermelho); }
 .usuario { display: flex; flex-direction: column; font-weight: 700; }
 .usuario small { color: var(--sutil); font-weight: 500; }
 
@@ -488,3 +486,16 @@ input[type="checkbox"] { accent-color: var(--vermelho); width: 16px; height: 16p
 @media (max-width: 1000px) {
     .quadro { grid-template-columns: 1fr; }
 }
+
+/* ---------- Tela da API (Swagger) ---------- */
+.quadro-api {
+    display: block;
+    width: 100%;
+    height: calc(100vh - 200px);
+    min-height: 480px;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    background: #ffffff;
+}
+/* No tema escuro o Swagger (que é claro) ganha cores invertidas para combinar */
+:root:not([data-tema="claro"]) .quadro-api { filter: invert(.9) hue-rotate(180deg); }
