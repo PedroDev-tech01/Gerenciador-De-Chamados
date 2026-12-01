@@ -355,7 +355,7 @@ async function carregarPainel() {
             rotulo: ROTULOS.status[status], numero: indicadores.porStatus[status] ?? 0,
             cor: CORES_STATUS[status], status
         })),
-        { rotulo: 'Atrasados', numero: indicadores.atrasados, cor: 'var(--vermelho)', status: '' }
+        { rotulo: 'Atrasados', numero: indicadores.atrasados, cor: 'var(--vermelho)', status: 'ATRASADOS' }
     ];
     $('#indicadores').innerHTML = cartoes.map(c => `
         <div class="indicador" style="--cor:${c.cor}" data-status="${c.status}">
@@ -412,7 +412,7 @@ function quadroChamados(chamados) {
 
 // ===================== Chamados =====================
 
-$('#filtro-status').insertAdjacentHTML('beforeend', opcoes(ROTULOS.status));
+$('#filtro-status').insertAdjacentHTML('beforeend', opcoes(ROTULOS.status) + '<option value="ATRASADOS">Atrasados</option>');
 $('#filtro-tipo').insertAdjacentHTML('beforeend', opcoes(ROTULOS.tipo));
 $('#filtro-prioridade').insertAdjacentHTML('beforeend', opcoes(ROTULOS.prioridade));
 ['#filtro-status', '#filtro-tipo', '#filtro-prioridade'].forEach(id =>
@@ -420,13 +420,15 @@ $('#filtro-prioridade').insertAdjacentHTML('beforeend', opcoes(ROTULOS.prioridad
 
 async function carregarChamados() {
     const parametros = new URLSearchParams({ size: 100, sort: 'dataAbertura,desc' });
+    const somenteAtrasados = $('#filtro-status').value === 'ATRASADOS';
     [['status', '#filtro-status'], ['tipo', '#filtro-tipo'], ['prioridade', '#filtro-prioridade']]
-        .filter(([, id]) => $(id).value)
+        .filter(([, id]) => $(id).value && !(id === '#filtro-status' && somenteAtrasados))
         .forEach(([nome, id]) => parametros.set(nome, $(id).value));
     const pagina = await api(`/chamados?${parametros}`);
     const emAndamento = c => STATUS_ATIVOS.includes(c.status);
-    const chamados = [...pagina.conteudo.filter(emAndamento).sort((a, b) => a.prazoAtendimento.localeCompare(b.prazoAtendimento)),
-                      ...pagina.conteudo.filter(c => !emAndamento(c))];
+    const encontrados = somenteAtrasados ? pagina.conteudo.filter(c => c.atrasado) : pagina.conteudo;
+    const chamados = [...encontrados.filter(emAndamento).sort((a, b) => a.prazoAtendimento.localeCompare(b.prazoAtendimento)),
+                      ...encontrados.filter(c => !emAndamento(c))];
     $('#lista-chamados').innerHTML = tabelaChamados(chamados, 'Nenhum chamado encontrado com esses filtros.');
     ligarLinhasDeChamado('#lista-chamados');
 }
@@ -438,14 +440,14 @@ function tabelaChamados(chamados, textoVazio) {
             <td><div><b>${esc(c.titulo)}</b></div>
                 <div class="sutil tipo-chamado">${esc(ROTULOS.tipo[c.tipo])}, ${esc(ROTULOS.categoria[c.categoria]).toLowerCase()}</div>
                 <div class="protocolo">${esc(c.protocolo)}</div></td>
-            <td>${pessoa(c.clienteNome)}</td>
-            <td>${pessoa(c.atendenteNome)}</td>
+            <td><div class="pessoas"><span class="sutil">Cliente</span>${pessoa(c.clienteNome)}
+                <span class="sutil">Atendente</span>${pessoa(c.atendenteNome)}</div></td>
             <td>${etiquetaPrioridade(c.prioridade)}</td>
             <td>${etiquetaStatus(c.status)}</td>
             <td>${barraDePrazo(c)}</td>
         </tr>`).join('');
     return `<table class="tabela">
-        <thead><tr><th>Chamado</th><th>Cliente</th><th>Atendente</th><th>Prioridade</th><th>Status</th><th>Prazo</th></tr></thead>
+        <thead><tr><th>Chamado</th><th>Cliente e atendente</th><th>Prioridade</th><th>Status</th><th>Prazo</th></tr></thead>
         <tbody>${linhas}</tbody></table>`;
 }
 

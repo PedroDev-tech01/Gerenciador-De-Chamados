@@ -267,6 +267,10 @@ textarea { resize: vertical; min-height: 80px; }
 .tabela td.sem-quebra { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tabela td:first-child { min-width: 190px; }
 .tipo-chamado { font-size: 13px; margin-top: 2px; }
+.pessoas { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 10px; font-size: 14px; }
+.pessoas > .sutil { font-size: 12px; }
+.pessoas .avatar { width: 24px; height: 24px; font-size: 10px; }
+.tabela .prazo { min-width: 140px; }
 small.sem-quebra { white-space: nowrap; }
 .tabela tbody tr.clicavel { cursor: pointer; }
 .tabela tbody tr.clicavel:hover { background: var(--superficie-2); }
