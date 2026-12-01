@@ -17,3 +17,6 @@ Thumbs.db
 
 ### Segredos ###
 .env
+
+### Python ###
+__pycache__/
